@@ -423,10 +423,10 @@
   animation: none;
 }
 ::view-transition-old(page) {
-  animation: page-out 140ms var(--ease-out-quart) both;
+  animation: page-out 90ms var(--ease-out-quart) both;
 }
 ::view-transition-new(page) {
-  animation: page-in 260ms var(--ease-out-quart) both;
+  animation: page-in 160ms var(--ease-out-quart) both;
 }
 /* The active nav pill glides to its new item. */
 ::view-transition-group(nav-pill),
@@ -444,7 +444,7 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
 }
 
