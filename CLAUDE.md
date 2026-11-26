@@ -30,9 +30,9 @@ src/app/
 styles/tokens.css  Brand ramps + semantic roles (light/dark/.theme-dark)
 ```
 - `core/state/cohort-health.store.ts` (`CohortHealthStore`, page-provided, not root) = per-apprentice health + 360° passport +
-  1-on-1 brief; Dashboard and Apprentices (`/roster`, nav label "Apprentices") build their views on it.
+  1-on-1 brief; Dashboard and Apprentices (`/apprentices`; old `/roster` redirects) build their views on it.
   Dashboard previews the top 3 (radar, standouts); "View all" deep-links to Apprentices
-  (`/roster?view=risk|flagged|thriving&spec=<id>&sort=vibe-desc`) or, for attendance/EOD rankings, to their logs.
+  (`/apprentices?view=risk|flagged|thriving&spec=<id>&sort=vibe-desc`) or, for attendance/EOD rankings, to their logs.
 - Components/facades inject **ports only** (`CohortRepository`, `AttendanceRepository`, …). Adapters are bound once in
   `data.providers.ts`. Spring Boot swap = add `adapters/http/*` + one provider branch. Nothing else changes.
 - Port contract: `watch*()` streams emit immediately + on change; commands are cold, single-emission, error with a `DomainError`.
@@ -113,7 +113,8 @@ styles/tokens.css  Brand ramps + semantic roles (light/dark/.theme-dark)
 - `.theme-dark` forces dark tokens on a subtree (login brand scene) regardless of the user's theme.
 - Don't put display utilities on a component host that callers may need to hide — wrap instead.
 - Accessibility: WCAG 2.2 AA, ≥44px targets, full keyboard paths (listbox/menu patterns), `aria-live` for counts, reduced motion respected.
-- Performance: lazy routes, initial ≤ 250 kB gzipped (currently ~95 kB), virtualize lists > 100 rows.
+- Performance: lazy routes + `PreloadAllModules` (feature chunks fetched in the background after boot), initial ≤ 250 kB gzipped
+  (currently ~102 kB), virtualize lists > 100 rows.
 
 ## Conventions
 - Files kebab-case; selectors `ap-`; entity ids string UUIDs; entities `readonly`, state immutable.

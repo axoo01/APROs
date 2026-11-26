@@ -24,9 +24,9 @@ interface Column {
   readonly sort: ApprenticeSortKey | null;
 }
 
-/** Apprentices directory & Phase 2 readiness report (route `/roster`). Rows open the shared 360° passport. */
+/** Apprentices directory & Phase 2 readiness report (route `/apprentices`). Rows open the shared 360° passport. */
 @Component({
-  selector: 'ap-roster-page',
+  selector: 'ap-apprentices-page',
   imports: [
     ApprenticePassportComponent,
     AvatarComponent,
@@ -37,11 +37,11 @@ interface Column {
     VibeCheckComponent,
   ],
   providers: [CohortHealthStore, ApprenticesFacade],
-  templateUrl: './roster.page.html',
-  styleUrl: './roster.page.css',
+  templateUrl: './apprentices.page.html',
+  styleUrl: './apprentices.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RosterPage {
+export class ApprenticesPage {
   protected readonly f = inject(ApprenticesFacade);
   private readonly router = inject(Router);
   protected readonly tierTone = TIER_TONE;

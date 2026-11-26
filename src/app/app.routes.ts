@@ -32,9 +32,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
       {
-        path: 'roster',
-        loadChildren: () => import('./features/roster/roster.routes').then((m) => m.ROSTER_ROUTES),
+        path: 'apprentices',
+        loadChildren: () => import('./features/apprentices/apprentices.routes').then((m) => m.APPRENTICES_ROUTES),
       },
+      // Old address: keeps bookmarks and shared links working (query params are preserved).
+      { path: 'roster', redirectTo: 'apprentices' },
       {
         path: 'cohorts',
         canMatch: [permissionGuard('cohort.create')],

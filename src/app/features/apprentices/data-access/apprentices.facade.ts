@@ -22,7 +22,7 @@ const SEARCH_DEBOUNCE_MS = 150;
 /** Sortable directory columns (Track isn't sortable: the chips already filter by it). */
 export type ApprenticeSortKey = 'NAME' | 'COACH' | 'VIBE' | 'READINESS';
 export type SortDir = 'asc' | 'desc';
-/** Health views opened from the dashboard (`/roster?view=…`). */
+/** Health views opened from the dashboard (`/apprentices?view=…`). */
 export type HealthView = 'risk' | 'flagged' | 'thriving';
 
 export const HEALTH_VIEW_LABELS: Readonly<Record<HealthView, string>> = {
@@ -101,7 +101,7 @@ function compareRows(a: ApprenticeRow, b: ApprenticeRow, key: ApprenticeSortKey)
 }
 
 /**
- * Apprentices directory (route `/roster`): searchable, track-filtered rows with live health pills,
+ * Apprentices directory (route `/apprentices`): searchable, track-filtered rows with live health pills,
  * the Phase 2 readiness forecast/report (+ CSV) and the shared 360° passport.
  */
 @Injectable()

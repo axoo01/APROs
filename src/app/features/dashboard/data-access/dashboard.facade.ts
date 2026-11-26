@@ -185,7 +185,7 @@ export class DashboardFacade {
   /** Where "View all" goes: health lists → Apprentices (filtered), attendance/EOD rankings → their logs. */
   readonly radarViewAll = computed<ViewAllLink>(() => {
     const spec = this.specFilter();
-    const apprentices = (view: string): ViewAllLink => ({ path: '/roster', query: spec ? { view, spec } : { view } });
+    const apprentices = (view: string): ViewAllLink => ({ path: '/apprentices', query: spec ? { view, spec } : { view } });
     switch (this.focus()) {
       case 'HEALTH':
         return apprentices('thriving');
