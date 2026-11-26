@@ -61,7 +61,7 @@
         >{{ short[mark.status] }}</span
       >
     } @else if (muted() && entry().attendance) {
-      <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-2 font-display text-xs font-semibold text-fg-muted" aria-hidden="true">
+      <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-surface-2 font-display text-xs font-semibold text-fg-muted sm:size-8" aria-hidden="true">
         {{ entry().attendance }}
       </span>
     }
@@ -69,7 +69,7 @@
 
   <button
     type="button"
-    class="grid w-8 shrink-0 place-items-center text-fg-subtle sm:w-11 transition-colors hover:bg-surface-2 hover:text-accent disabled:cursor-not-allowed"
+    class="hidden w-11 shrink-0 place-items-center text-fg-subtle transition-colors hover:bg-surface-2 hover:text-accent disabled:cursor-not-allowed lg:grid"
     [disabled]="disabled()"
     [attr.aria-label]="'Add a note for ' + entry().name"
     title="Add note"
@@ -79,7 +79,7 @@
   </button>
   <button
     type="button"
-    class="grid w-11 shrink-0 place-items-center text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed"
+    class="grid w-8 shrink-0 place-items-center text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed sm:w-11"
     [disabled]="disabled()"
     [attr.aria-label]="'Status, tag and note for ' + entry().name"
     (click)="details.emit()"
