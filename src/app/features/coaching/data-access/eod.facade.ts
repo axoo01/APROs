@@ -24,7 +24,7 @@ import { ReferenceDataStore } from '../../../core/state/reference-data.store';
 import { ApprenticeRepository } from '../../../data/ports/apprentice.repository';
 import { AttendanceRepository } from '../../../data/ports/attendance.repository';
 import { EodRepository } from '../../../data/ports/eod.repository';
-import type { SpecializationChip } from '../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import type { SpecializationChip } from '../../../shared/components/roster-toolbar/roster-toolbar.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { EOD_SHORT, EOD_TONE } from '../eod-status.const';
 import { errorMessage } from '../../../shared/utils/error-message.util';
@@ -116,7 +116,7 @@ export class EodFacade {
   readonly cohort = this.ctx.activeCohort;
   readonly date = this.clock.today;
   readonly coaches = this.refs.coachOptions;
-  readonly showMine = this.refs.currentUserIsCoach;
+  readonly me = this.refs.myCoachOption;
 
   // ── Filters ────────────────────────────────────────────────────────────────
   readonly activeBucket = signal<EodBucket>('NOT_LOGGED');

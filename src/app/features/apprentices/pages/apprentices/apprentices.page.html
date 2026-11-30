@@ -1,8 +1,4 @@
-<ap-page-header
-  eyebrow="People"
-  title="Apprentices"
-  [subtitle]="(f.cohort()?.displayName ?? '') + ' · ' + f.rows().length + ' of ' + f.total() + ' apprentices'"
-/>
+<ap-page-header title="Apprentices" />
 
 @if (f.showReadiness()) {
   <div class="mb-5">
@@ -23,47 +19,38 @@
   </div>
 }
 
-<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center lg:glass lg:sticky lg:top-[var(--shell-top)] lg:z-20 lg:rounded-2xl lg:border lg:p-2.5">
+<ap-roster-toolbar
+  [chips]="trackChips()"
+  [search]="f.query()"
+  searchPlaceholder="Search name, email or coach"
+  [showSearch]="!reportOpen()"
+  [spec]="f.specFilter() ?? 'ALL'"
+  (specChange)="f.specFilter.set($event === 'ALL' ? null : $event)"
+  (searchChange)="f.query.set($event)"
+>
   @if (!reportOpen()) {
-    <label class="relative block sm:w-80">
-      <span class="sr-only">Search apprentices</span>
-      <ap-icon name="search" [size]="18" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle" />
-      <input
-        type="search"
-        class="field pl-11"
-        placeholder="Search name, email or coach"
-        [value]="f.query()"
-        (input)="f.query.set($any($event.target).value)"
-      />
-    </label>
+    <ap-glass-select
+      toolbarEnd
+      class="max-w-[9.5rem] md:hidden"
+      label="Sort"
+      align="end"
+      [options]="sortSelectOptions()"
+      [value]="f.sort().key + ':' + f.sort().dir"
+      (valueChange)="pickSort($event)"
+    />
   }
-  <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Filter by specialization">
-    <button type="button" class="chip" [attr.aria-pressed]="f.specFilter() === null" (click)="f.specFilter.set(null)">All</button>
-    @for (s of f.specializations(); track s.id) {
-      <button type="button" class="chip" [attr.aria-pressed]="f.specFilter() === s.id" (click)="f.toggleSpec(s.id)">
-        <span class="size-2 rounded-full" [style.background-color]="tag(s.colorTag)"></span>{{ s.code }}
-      </button>
-    }
-  </div>
-  @if (!reportOpen()) {
-    <label class="flex items-center gap-2 text-sm text-fg-muted md:hidden">
-      Sort
-      <select class="field flex-1 text-sm" (change)="pickSort($any($event.target).value)">
-        @for (o of sortOptions; track o.key) {
-          @if (o.key !== 'READINESS' || f.showReadiness()) {
-            <option [value]="o.key + ':asc'" [selected]="f.sort().key === o.key && f.sort().dir === 'asc'">{{ o.label }} ↑</option>
-            <option [value]="o.key + ':desc'" [selected]="f.sort().key === o.key && f.sort().dir === 'desc'">{{ o.label }} ↓</option>
-          }
-        }
-      </select>
-    </label>
-  }
-</div>
+</ap-roster-toolbar>
+<div class="h-4" aria-hidden="true"></div>
 
 @if (f.healthViewLabel(); as label) {
   <div class="mb-3 flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
     <span class="text-fg-muted">Showing</span>
-    <button type="button" class="lens inline-flex min-h-9 items-center gap-2 rounded-full px-3 font-semibold" (click)="clearHealthView()" [attr.aria-label]="'Clear filter: ' + label">
+    <button
+      type="button"
+      class="lens inline-flex min-h-9 items-center gap-2 rounded-full px-3 font-semibold"
+      (click)="clearHealthView()"
+      [attr.aria-label]="'Clear filter: ' + label"
+    >
       {{ label }} <span class="tabular-nums opacity-70">{{ f.rows().length }}</span>
       <ap-icon name="x" [size]="14" [strokeWidth]="2.5" />
     </button>
@@ -78,7 +65,12 @@
       <thead>
         <tr class="border-b border-line bg-surface-2/50 text-left text-xs text-fg-muted">
           @for (c of columns(); track c.label; let first = $first) {
-            <th scope="col" class="py-2.5 font-semibold" [class]="c.width + (first ? ' pl-5 pr-3' : ' px-3')" [attr.aria-sort]="ariaSort(c.sort)">
+            <th
+              scope="col"
+              class="py-2.5 font-semibold"
+              [class]="c.width + (first ? ' pl-5 pr-3' : ' px-3')"
+              [attr.aria-sort]="ariaSort(c.sort)"
+            >
               @if (c.sort; as key) {
                 <button
                   type="button"
@@ -113,14 +105,25 @@
           >
             <td class="py-3 pl-5 pr-3">
               @if (h) {
-                <button type="button" class="flex w-full min-w-0 items-center gap-3 text-left" [attr.aria-label]="r.name + ' — open 360° passport'" (click)="$event.stopPropagation(); f.openPassport(r.id)">
+                <button
+                  type="button"
+                  class="flex w-full min-w-0 items-center gap-3 text-left"
+                  [attr.aria-label]="r.name + ' — open 360° passport'"
+                  (click)="$event.stopPropagation(); f.openPassport(r.id)"
+                >
                   <ap-avatar [name]="r.name" [src]="r.apprentice.avatarUrl" [size]="40" />
                   <span class="min-w-0 flex-1">
                     <span class="block truncate font-medium text-fg">{{ r.name }}</span>
                     @if (f.healthView() && r.health?.health?.reasons?.[0]; as reason) {
-                      <span class="block truncate text-xs font-medium" [class]="tierTone[r.health!.health.tier].text">{{ reason }}</span>
+                      <span
+                        class="block truncate text-xs font-medium"
+                        [class]="tierTone[r.health!.health.tier].text"
+                        >{{ reason }}</span
+                      >
                     } @else {
-                      <span class="block truncate text-xs text-fg-subtle">{{ r.apprentice.email }}</span>
+                      <span class="block truncate text-xs text-fg-subtle">{{
+                        r.apprentice.email
+                      }}</span>
                     }
                   </span>
                 </button>
@@ -130,9 +133,15 @@
                   <span class="min-w-0 flex-1">
                     <span class="block truncate font-medium text-fg">{{ r.name }}</span>
                     @if (f.healthView() && r.health?.health?.reasons?.[0]; as reason) {
-                      <span class="block truncate text-xs font-medium" [class]="tierTone[r.health!.health.tier].text">{{ reason }}</span>
+                      <span
+                        class="block truncate text-xs font-medium"
+                        [class]="tierTone[r.health!.health.tier].text"
+                        >{{ reason }}</span
+                      >
                     } @else {
-                      <span class="block truncate text-xs text-fg-subtle">{{ r.apprentice.email }}</span>
+                      <span class="block truncate text-xs text-fg-subtle">{{
+                        r.apprentice.email
+                      }}</span>
                     }
                   </span>
                 </span>
@@ -140,13 +149,24 @@
             </td>
             <td class="px-3 py-3">
               <span class="flex min-w-0 items-center gap-1.5 text-fg-muted">
-                <span class="size-2 shrink-0 rounded-full" [style.background-color]="r.specialization ? tag(r.specialization.colorTag) : 'transparent'"></span>
+                <span
+                  class="size-2 shrink-0 rounded-full"
+                  [style.background-color]="
+                    r.specialization ? tag(r.specialization.colorTag) : 'transparent'
+                  "
+                ></span>
                 <span class="truncate">{{ r.specialization?.name ?? '—' }}</span>
               </span>
             </td>
             <td class="truncate px-3 py-3 text-fg-muted">{{ r.coachName ?? 'Unassigned' }}</td>
             <td class="px-3 py-3"><ap-vibe-check [entry]="r.health" /></td>
-            <td class="px-3 py-3"><span class="inline-flex w-[8.5rem] justify-center rounded-full py-0.5 text-[11px] font-semibold tabular-nums" [class]="standingTone(r)">{{ standingLabel(r) }}</span></td>
+            <td class="px-3 py-3">
+              <span
+                class="inline-flex w-[8.5rem] justify-center rounded-full py-0.5 text-[11px] font-semibold tabular-nums"
+                [class]="standingTone(r)"
+                >{{ standingLabel(r) }}</span
+              >
+            </td>
             <td class="pr-4 text-right">
               @if (h) {
                 <ap-icon name="chevron-right" [size]="16" class="text-fg-subtle" />
@@ -154,7 +174,11 @@
             </td>
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="columns().length + 1" class="px-5 py-12 text-center text-fg-muted">No apprentices match your filters.</td></tr>
+          <tr>
+            <td [attr.colspan]="columns().length + 1" class="px-5 py-12 text-center text-fg-muted">
+              No apprentices match your filters.
+            </td>
+          </tr>
         }
       </tbody>
     </table>
@@ -175,22 +199,38 @@
             <span class="min-w-0 flex-1">
               <span class="block truncate font-medium text-fg">{{ r.name }}</span>
               @if (f.healthView() && r.health?.health?.reasons?.[0]; as reason) {
-                <span class="block truncate text-xs font-medium" [class]="tierTone[r.health!.health.tier].text">{{ reason }}</span>
+                <span
+                  class="block truncate text-xs font-medium"
+                  [class]="tierTone[r.health!.health.tier].text"
+                  >{{ reason }}</span
+                >
               } @else {
-                <span class="block truncate text-xs text-fg-subtle">{{ r.specialization?.code ?? '—' }} · {{ r.coachName ?? 'Unassigned' }}</span>
+                <span class="block truncate text-xs text-fg-subtle"
+                  >{{ r.specialization?.code ?? '—' }} · {{ r.coachName ?? 'Unassigned' }}</span
+                >
               }
             </span>
           </span>
           <span class="flex items-center justify-between gap-2 pl-[3.25rem]">
             <ap-vibe-check [entry]="r.health" />
-            <span class="inline-flex w-[8.5rem] justify-center rounded-full py-0.5 text-[11px] font-semibold tabular-nums" [class]="standingTone(r)">{{ standingLabel(r) }}</span>
+            <span
+              class="inline-flex w-[8.5rem] justify-center rounded-full py-0.5 text-[11px] font-semibold tabular-nums"
+              [class]="standingTone(r)"
+              >{{ standingLabel(r) }}</span
+            >
           </span>
         </button>
       </li>
     } @empty {
-      <li class="px-5 py-12 text-center text-sm text-fg-muted">No apprentices match your filters.</li>
+      <li class="px-5 py-12 text-center text-sm text-fg-muted">
+        No apprentices match your filters.
+      </li>
     }
   </ul>
 }
 
-<ap-apprentice-passport [passport]="f.passport()" (closed)="f.closePassport()" (copyBrief)="copyBrief()" />
+<ap-apprentice-passport
+  [passport]="f.passport()"
+  (closed)="f.closePassport()"
+  (copyBrief)="copyBrief()"
+/>

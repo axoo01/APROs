@@ -26,7 +26,7 @@ import { CohortContextStore } from '../../../core/state/cohort-context.store';
 import { ReferenceDataStore } from '../../../core/state/reference-data.store';
 import { ApprenticeRepository } from '../../../data/ports/apprentice.repository';
 import { AttendanceRepository } from '../../../data/ports/attendance.repository';
-import type { SpecializationChip } from '../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import type { SpecializationChip } from '../../../shared/components/roster-toolbar/roster-toolbar.component';
 import { ToastService } from '../../../shared/components/toast/toast.service';
 import { STATUS_TONE } from '../attendance-status.const';
 import { errorMessage } from '../../../shared/utils/error-message.util';

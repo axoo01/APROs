@@ -2,7 +2,7 @@
   <div
     role="radiogroup"
     aria-label="Time scope"
-    class="grid rounded-xl border border-line bg-surface-2/60 p-1 lg:inline-grid"
+    class="glass-panel relative grid rounded-full p-1 lg:inline-grid"
     [style.grid-template-columns]="'repeat(' + presets().length + ', minmax(0, 1fr))'"
   >
     @for (p of presets(); track p.value) {
@@ -10,11 +10,13 @@
         type="button"
         role="radio"
         [attr.aria-checked]="preset() === p.value"
-        class="min-h-10 rounded-lg px-2 text-sm font-medium transition-colors sm:px-4"
-        [class]="preset() === p.value ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'"
+        class="min-h-10 rounded-full px-2 text-sm font-medium transition-[color,background-color,box-shadow] duration-200 sm:px-4"
+        [class]="preset() === p.value ? 'lens text-fg' : 'text-fg-muted hover:text-fg'"
         (click)="presetChange.emit(p.value)"
       >
-        <span class="sm:hidden">{{ p.short }}</span><span class="hidden sm:inline">{{ p.label }}</span>
+        <span class="sm:hidden">{{ p.short }}</span><span class="hidden sm:inline">{{
+          p.label
+        }}</span>
       </button>
     }
   </div>
@@ -54,7 +56,12 @@
   }
 
   @if (canExport()) {
-    <button type="button" class="btn btn-secondary lg:ml-auto" [disabled]="exportDisabled()" (click)="export.emit()">
+    <button
+      type="button"
+      class="btn btn-ghost lg:ml-auto"
+      [disabled]="exportDisabled()"
+      (click)="export.emit()"
+    >
       <ap-icon name="download" [size]="16" /> Export CSV
     </button>
   }

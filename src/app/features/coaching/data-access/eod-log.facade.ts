@@ -102,7 +102,7 @@ export class EodLogFacade {
   readonly cohort = this.ctx.activeCohort;
   readonly today = this.clock.today;
   readonly coaches = this.refs.coachOptions;
-  readonly showMine = this.refs.currentUserIsCoach;
+  readonly me = this.refs.myCoachOption;
 
   readonly preset = signal<LogPreset>('THIS_WEEK');
   readonly coachFilter = signal<CoachFilter>('ALL');

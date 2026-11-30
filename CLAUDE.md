@@ -23,7 +23,7 @@ src/app/
                data-access/<name>.facade.ts             signals read model / commands
                <feature>.routes.ts                      exports <FEATURE>_ROUTES
   shared/      components/<name>/<name>.component.{ts,html,css} · directives/*.directive.ts · pipes/ · utils/*.util.ts
-               (cross-feature building blocks: roster-filter-bar, status-matrix, status-card-list, closeout-bar, date-scope-toolbar,
+               (cross-feature building blocks: roster-toolbar + glass-select, shortcuts-help, status-matrix, status-card-list, closeout-bar, date-scope-toolbar,
                apprentice-passport; tones in utils/behavior-rating.const + utils/health-tier.const)
   testing/     provideTestApp()/setupTestApp() — FixedClock, MemoryStorage, zero latency
   app.routes.ts  guards + lazy `loadChildren` per feature only
@@ -109,6 +109,12 @@ styles/tokens.css  Brand ramps + semantic roles (light/dark/.theme-dark)
   `--shell-top` / `--dock-clear`. Never nest backdrop-filters or put one on an *ancestor* of menus/sheets.
 - Route transitions: only `<main>` (`view-transition-name: page`) cross-fades; the active nav pill (`nav-pill` / `dock-pill`) glides.
   `prefers-reduced-transparency` and missing backdrop-filter support fall back to solid surfaces.
+- **Minimalist rule:** colour only where it carries meaning (status once set, the selected item, the one primary action);
+  nothing shown twice (date/cohort live in the top bar, not page subtitles). Roster screens share one `ap-roster-toolbar`
+  (projected segmented control + search + Coach (All · Mine (first name) · coaches) + Track `ap-glass-select` dropdowns;
+  `glass-select`/`shortcuts-help` render in the top layer via `popover` + `glass-menu`). Sweep/EOD closeouts appear after the
+  first mark and use `btn-liquid`; the toolbar and closeout use `--ap-glass-bar` (thicker frost). KPI cards show their
+  "tap to clear" hint only while active. Shortcuts live behind a "Shortcuts [?]" row (`?` key), never in permanent panels.
 - Avatars are one monochrome frosted badge (`--ap-avatar-*` tokens) — never coloured, so they can't clash with status/rating/specialization colours.
 - `.theme-dark` forces dark tokens on a subtree (login brand scene) regardless of the user's theme.
 - Don't put display utilities on a component host that callers may need to hide — wrap instead.

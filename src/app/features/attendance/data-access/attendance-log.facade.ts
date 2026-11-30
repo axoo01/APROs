@@ -40,7 +40,7 @@ import type { MatrixGroup } from '../../../shared/components/status-matrix/statu
 import { colorTagVar } from '../../../shared/utils/color-tag.util';
 import { cellDescription, cellTone } from '../attendance-cell.const';
 import type { MarkTarget } from '../components/status-drawer/status-drawer.component';
-import type { SpecializationChip } from '../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import type { SpecializationChip } from '../../../shared/components/roster-toolbar/roster-toolbar.component';
 import {
   coachFilterLabel,
   describeScope,
@@ -127,7 +127,7 @@ export class AttendanceLogFacade {
   readonly preset = signal<LogPreset>('THIS_WEEK');
   private readonly pickedDay = signal<IsoDate | null>(null);
   readonly coaches = this.refs.coachOptions;
-  readonly showMine = this.refs.currentUserIsCoach;
+  readonly me = this.refs.myCoachOption;
   readonly specFilter = signal<SpecFilter>('ALL');
   readonly coachFilter = signal<CoachFilter>('ALL');
   readonly kpiFocus = signal<AttendanceKpi | null>(null);

@@ -1,4 +1,7 @@
-<ul class="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3" aria-label="Key figures — tap a card to rank or filter">
+<ul
+  class="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3"
+  aria-label="Key figures — tap a card to rank or filter"
+>
   @for (t of tiles(); track t.key) {
     <li>
       <button
@@ -11,7 +14,10 @@
         (click)="kpiToggle.emit(t.key)"
       >
         <span class="text-xs font-semibold text-fg-muted">{{ t.label }}</span>
-        <span class="mt-1.5 font-display text-[1.75rem] font-semibold leading-none tabular-nums" aria-live="polite">
+        <span
+          class="mt-1.5 font-display text-[1.75rem] font-semibold leading-none tabular-nums"
+          aria-live="polite"
+        >
           @if (!kpis().hasData && t.kind === 'rate') {
             —
           } @else if (t.kind === 'rate') {
@@ -29,9 +35,9 @@
             <span class="truncate font-normal text-fg-subtle">{{ priorLabel() }}</span>
           }
         </span>
-        <span class="mt-1 text-[11px] font-semibold" [class]="active() === t.key ? 'text-accent' : 'text-fg-subtle'">
-          {{ actionHint(t) }}
-        </span>
+        @if (active() === t.key) {
+          <span class="mt-1 text-[11px] font-semibold text-accent-fg">{{ actionHint(t) }}</span>
+        }
       </button>
     </li>
   }

@@ -1,5 +1,14 @@
+import { RouterLink } from '@angular/router';
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import type { EodMark } from '../../../../domain';
 import {
   DateScopeToolbarComponent,
@@ -7,7 +16,7 @@ import {
 } from '../../../../shared/components/date-scope-toolbar/date-scope-toolbar.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
-import { RosterFilterBarComponent } from '../../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import { RosterToolbarComponent } from '../../../../shared/components/roster-toolbar/roster-toolbar.component';
 import type { MatrixSelection } from '../../../../shared/components/status-matrix/status-matrix.component';
 import { EodDrawerComponent } from '../../components/eod-drawer/eod-drawer.component';
 import { EodTrackSectionComponent } from '../../components/eod-track-section/eod-track-section.component';
@@ -17,10 +26,11 @@ import { EodLogFacade, type EodKpi } from '../../data-access/eod-log.facade';
 @Component({
   selector: 'ap-eod-log-page',
   imports: [
+    RouterLink,
     DateScopeToolbarComponent,
     IconComponent,
     PageHeaderComponent,
-    RosterFilterBarComponent,
+    RosterToolbarComponent,
     EodDrawerComponent,
     EodTrackSectionComponent,
   ],
@@ -33,7 +43,7 @@ import { EodLogFacade, type EodKpi } from '../../data-access/eod-log.facade';
 export class EodLogPage {
   protected readonly f = inject(EodLogFacade);
   private readonly locale = inject(LOCALE_ID);
-  private readonly filterBar = viewChild.required(RosterFilterBarComponent);
+  private readonly filterBar = viewChild.required(RosterToolbarComponent);
 
   /** EOD has no single-day view: the matrix already shows each day. */
   protected readonly presets = LOG_PRESET_OPTIONS.filter((p) => p.value !== 'DAY');
@@ -41,7 +51,15 @@ export class EodLogPage {
   /** KPI cards: each filters and/or ranks the tracks below (worst first). */
   protected readonly kpis = computed(() => {
     const t = this.f.tally();
-    const cards: { key: EodKpi; label: string; value: string; tone: string; hint: string; activeHint: string; title: string }[] = [
+    const cards: {
+      key: EodKpi;
+      label: string;
+      value: string;
+      tone: string;
+      hint: string;
+      activeHint: string;
+      title: string;
+    }[] = [
       {
         key: 'ON_PACE',
         label: 'On pace',
@@ -92,10 +110,14 @@ export class EodLogPage {
     const days = this.f.days();
     const first = days[0];
     const last = days.at(-1);
-    const cohort = this.f.cohort()?.displayName ?? '';
     const fmt = (d: string) => formatDate(d, 'EEE, d MMM', this.locale);
-    const range = !first || !last ? 'No working days in range' : first === last ? fmt(first) : `${fmt(first)} – ${fmt(last)} · ${days.length} working days`;
-    return cohort ? `${range} · ${cohort}` : range;
+    const range =
+      !first || !last
+        ? 'No working days in range'
+        : first === last
+          ? fmt(first)
+          : `${fmt(first)} – ${fmt(last)} · ${days.length} working days`;
+    return range;
   });
 
   protected onSave(mark: EodMark): void {
@@ -110,7 +132,11 @@ export class EodLogPage {
 
   protected onGlobalKey(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+    if (
+      target?.closest('input, textarea, select, [contenteditable="true"]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
     if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       this.filterBar().focusSearch();

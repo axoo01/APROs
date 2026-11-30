@@ -1,5 +1,14 @@
+import { RouterLink } from '@angular/router';
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import type { AttendanceMark, IsoDate } from '../../../../domain';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
@@ -14,13 +23,14 @@ import { downloadFile } from '../../../../shared/utils/download.util';
 import { DayListComponent } from '../../components/day-list/day-list.component';
 import { KpiStripComponent } from '../../components/kpi-strip/kpi-strip.component';
 import { StatusDrawerComponent } from '../../components/status-drawer/status-drawer.component';
-import { RosterFilterBarComponent } from '../../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import { RosterToolbarComponent } from '../../../../shared/components/roster-toolbar/roster-toolbar.component';
 import { AttendanceLogFacade } from '../../data-access/attendance-log.facade';
 
 /** Past days & trends: KPIs for the chosen window, matrix (or single-day list), retro edits, CSV export. */
 @Component({
   selector: 'ap-attendance-log-page',
   imports: [
+    RouterLink,
     IconComponent,
     PageHeaderComponent,
     DateScopeToolbarComponent,
@@ -29,7 +39,7 @@ import { AttendanceLogFacade } from '../../data-access/attendance-log.facade';
     StatusCardListComponent,
     StatusDrawerComponent,
     StatusMatrixComponent,
-    RosterFilterBarComponent,
+    RosterToolbarComponent,
   ],
   providers: [AttendanceLogFacade],
   templateUrl: './attendance-log.page.html',
@@ -40,7 +50,7 @@ import { AttendanceLogFacade } from '../../data-access/attendance-log.facade';
 export class AttendanceLogPage {
   protected readonly f = inject(AttendanceLogFacade);
   private readonly toasts = inject(ToastService);
-  private readonly filterBar = viewChild.required(RosterFilterBarComponent);
+  private readonly filterBar = viewChild.required(RosterToolbarComponent);
 
   protected readonly editing = signal<MatrixSelection | null>(null);
   protected readonly editTarget = computed(() => {
@@ -50,19 +60,19 @@ export class AttendanceLogPage {
 
   private readonly locale = inject(LOCALE_ID);
 
-  /** Same shape as Today's Sweep: "<date or range> · <cohort>". */
+  /** The date or range on screen (the cohort is already in the top bar). */
   protected readonly subtitle = computed(() => {
     const days = this.f.days();
     const first = days[0];
     const last = days.at(-1);
-    const cohort = this.f.cohort()?.displayName ?? '';
     const fmt = (d: string, pattern: string) => formatDate(d, pattern, this.locale);
-    const range = !first || !last
-      ? 'No working days in range'
-      : first === last
-        ? fmt(first, 'EEEE, d MMMM')
-        : `${fmt(first, 'EEE, d MMM')} – ${fmt(last, 'EEE, d MMM')} · ${days.length} working days`;
-    return cohort ? `${range} · ${cohort}` : range;
+    const range =
+      !first || !last
+        ? 'No working days in range'
+        : first === last
+          ? fmt(first, 'EEEE, d MMMM')
+          : `${fmt(first, 'EEE, d MMM')} – ${fmt(last, 'EEE, d MMM')} · ${days.length} working days`;
+    return range;
   });
 
   protected edit(selection: MatrixSelection): void {
@@ -85,12 +95,19 @@ export class AttendanceLogPage {
     const file = this.f.exportCsv();
     if (!file) return;
     downloadFile(file.filename, file.content);
-    this.toasts.show({ tone: 'success', message: `Exported ${file.rows} rows to ${file.filename}` });
+    this.toasts.show({
+      tone: 'success',
+      message: `Exported ${file.rows} rows to ${file.filename}`,
+    });
   }
 
   protected onGlobalKey(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+    if (
+      target?.closest('input, textarea, select, [contenteditable="true"]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
     if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       this.filterBar().focusSearch();

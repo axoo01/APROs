@@ -1,14 +1,28 @@
+import { RouterLink } from '@angular/router';
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { BEHAVIOR_DEFINITIONS, type CohortWeek, type IsoDate } from '../../../../domain';
 import { CloseoutBarComponent } from '../../../../shared/components/closeout-bar/closeout-bar.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
-import { RosterFilterBarComponent } from '../../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import { RosterToolbarComponent } from '../../../../shared/components/roster-toolbar/roster-toolbar.component';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { colorTagVar } from '../../../../shared/utils/color-tag.util';
-import { BehaviorCardComponent, type RateEvent } from '../../components/behavior-card/behavior-card.component';
+import {
+  BehaviorCardComponent,
+  type RateEvent,
+} from '../../components/behavior-card/behavior-card.component';
 import { BehaviorFacade, type BehaviorKpi } from '../../data-access/behavior.facade';
 
 const CLOSEOUT_DOCK_PX = 76;
@@ -18,12 +32,13 @@ const NAMES_PREVIEW = 6;
 @Component({
   selector: 'ap-weekly-behavior-page',
   imports: [
+    RouterLink,
     BehaviorCardComponent,
     CloseoutBarComponent,
     ConfirmDialogComponent,
     IconComponent,
     PageHeaderComponent,
-    RosterFilterBarComponent,
+    RosterToolbarComponent,
   ],
   providers: [BehaviorFacade],
   templateUrl: './weekly-behavior.page.html',
@@ -35,26 +50,23 @@ export class WeeklyBehaviorPage {
   protected readonly f = inject(BehaviorFacade);
   private readonly toasts = inject(ToastService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly filterBar = viewChild.required(RosterFilterBarComponent);
+  private readonly filterBar = viewChild.required(RosterToolbarComponent);
 
   protected readonly tagColor = colorTagVar;
   protected readonly plusMNote = BEHAVIOR_DEFINITIONS['+M'];
   protected readonly closeoutOpen = signal(false);
   protected readonly showCloseout = computed(() => this.f.remaining().length > 0);
 
-  protected readonly subtitle = computed(() => {
-    const w = this.f.week();
-    const cohort = this.f.cohort()?.displayName ?? '';
-    if (!w) return cohort;
-    const range = `${formatDate(w.start, 'EEE d', this.locale)} – ${formatDate(w.end, 'EEE d MMM', this.locale)}`;
-    return `Week ${w.number} · ${range}${cohort ? ' · ' + cohort : ''}`;
-  });
-
   protected readonly kpis = computed(() => {
     const c = this.f.counts();
     const cards: { key: BehaviorKpi; label: string; value: number; tone: string }[] = [
       { key: 'UNRATED', label: 'Unrated', value: c.UNRATED, tone: '' },
-      { key: 'POSITIVE', label: 'Positive (+H / +M / +L)', value: c.POSITIVE, tone: 'text-success' },
+      {
+        key: 'POSITIVE',
+        label: 'Positive (+H / +M / +L)',
+        value: c.POSITIVE,
+        tone: 'text-success',
+      },
       { key: 'FLAGGED', label: 'Flagged (−H / −M / −L)', value: c.FLAGGED, tone: 'text-warning' },
       { key: 'URGENT', label: 'Needs urgent attention (−L)', value: c.URGENT, tone: 'text-danger' },
     ];
@@ -76,7 +88,12 @@ export class WeeklyBehaviorPage {
   /** "Week 4 · Mon 23 – Fri 27 Nov (Current)"; upcoming weeks are listed but disabled. */
   protected weekLabel(w: CohortWeek): string {
     const range = `${formatDate(w.start, 'EEE d', this.locale)} – ${formatDate(w.end, 'EEE d MMM', this.locale)}`;
-    const suffix = w.start === this.f.currentWeek()?.start ? ' (Current)' : w.start > this.f.today() ? ' (Upcoming)' : '';
+    const suffix =
+      w.start === this.f.currentWeek()?.start
+        ? ' (Current)'
+        : w.start > this.f.today()
+          ? ' (Upcoming)'
+          : '';
     return `Week ${w.number} · ${range}${suffix}`;
   }
 
@@ -90,7 +107,11 @@ export class WeeklyBehaviorPage {
 
   protected onGlobalKey(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+    if (
+      target?.closest('input, textarea, select, [contenteditable="true"]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
     if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       this.filterBar().focusSearch();

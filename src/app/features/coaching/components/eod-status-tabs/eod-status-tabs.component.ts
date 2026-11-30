@@ -2,14 +2,44 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import type { EodBucket } from '../../data-access/eod.facade';
 
 /** `text` colours the active count; `tone` tints the lens glow. */
-const TABS: readonly { key: EodBucket; label: string; short: string; text: string; tone: string; dot: string }[] = [
-  { key: 'NOT_LOGGED', label: 'Not Logged', short: 'To log', text: 'text-accent', tone: 'var(--ap-accent)', dot: 'bg-accent' },
-  { key: 'ON_PACE', label: 'On Pace', short: 'On pace', text: 'text-success', tone: 'var(--ap-success)', dot: 'bg-success' },
-  { key: 'NEEDS_SUPPORT', label: 'Needs Support', short: 'Support', text: 'text-warning', tone: 'var(--ap-status-l)', dot: 'bg-status-l' },
-  { key: 'BLOCKED', label: 'Blocked', short: 'Blocked', text: 'text-danger', tone: 'var(--ap-danger)', dot: 'bg-danger' },
+const TABS: readonly {
+  key: EodBucket;
+  label: string;
+  short: string;
+  text: string;
+  tone: string;
+}[] = [
+  {
+    key: 'NOT_LOGGED',
+    label: 'Not Logged',
+    short: 'To log',
+    text: 'text-accent-fg',
+    tone: 'var(--ap-accent)',
+  },
+  {
+    key: 'ON_PACE',
+    label: 'On Pace',
+    short: 'On pace',
+    text: 'text-success',
+    tone: 'var(--ap-success)',
+  },
+  {
+    key: 'NEEDS_SUPPORT',
+    label: 'Needs Support',
+    short: 'Support',
+    text: 'text-warning',
+    tone: 'var(--ap-status-l)',
+  },
+  {
+    key: 'BLOCKED',
+    label: 'Blocked',
+    short: 'Blocked',
+    text: 'text-danger',
+    tone: 'var(--ap-danger)',
+  },
 ];
 
-/** EOD pulse counters as a WAI-ARIA tablist (roving tabindex, arrow keys). */
+/** EOD buckets as a compact segmented WAI-ARIA tablist with live counts (roving tabindex, arrow keys). */
 @Component({
   selector: 'ap-eod-status-tabs',
   templateUrl: './eod-status-tabs.component.html',
@@ -21,10 +51,14 @@ export class EodStatusTabsComponent {
   readonly panelId = input.required<string>();
   readonly active = model.required<EodBucket>();
 
-  protected readonly tabs = computed(() => TABS.map((t) => ({ ...t, count: this.counts()[t.key] })));
+  protected readonly tabs = computed(() =>
+    TABS.map((t) => ({ ...t, count: this.counts()[t.key] })),
+  );
 
   protected readonly activeIndex = computed(() => TABS.findIndex((t) => t.key === this.active()));
-  protected readonly activeTone = computed(() => TABS.find((t) => t.key === this.active())?.tone ?? 'var(--ap-accent)');
+  protected readonly activeTone = computed(
+    () => TABS.find((t) => t.key === this.active())?.tone ?? 'var(--ap-accent)',
+  );
   protected readonly count = TABS.length;
 
   protected tabId(key: EodBucket): string {
@@ -35,11 +69,15 @@ export class EodStatusTabsComponent {
     const i = TABS.findIndex((t) => t.key === this.active());
     const n = TABS.length;
     const next =
-      event.key === 'ArrowRight' ? (i + 1) % n
-      : event.key === 'ArrowLeft' ? (i - 1 + n) % n
-      : event.key === 'Home' ? 0
-      : event.key === 'End' ? n - 1
-      : -1;
+      event.key === 'ArrowRight'
+        ? (i + 1) % n
+        : event.key === 'ArrowLeft'
+          ? (i - 1 + n) % n
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? n - 1
+              : -1;
     const key = TABS[next]?.key;
     if (!key) return;
     event.preventDefault();

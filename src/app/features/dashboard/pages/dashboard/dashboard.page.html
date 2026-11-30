@@ -1,8 +1,4 @@
-<ap-page-header
-  eyebrow="Cohort health"
-  title="Master Dashboard"
-  [subtitle]="(f.cohort()?.displayName ?? '') + ' · ' + f.phaseLabel() + ' · cohort to date'"
->
+<ap-page-header title="Master Dashboard" [subtitle]="f.phaseLabel() + ' · cohort to date'">
   @if (f.specFilter(); as specId) {
     <button
       type="button"
@@ -36,7 +32,11 @@
 </div>
 
 <div class="mt-10">
-  <ap-spec-health-matrix [rows]="f.specMatrix()" [active]="f.specFilter()" (specToggle)="f.toggleSpec($event)" />
+  <ap-spec-health-matrix
+    [rows]="f.specMatrix()"
+    [active]="f.specFilter()"
+    (specToggle)="f.toggleSpec($event)"
+  />
 </div>
 
 @if (f.showSprints()) {
@@ -52,7 +52,11 @@
   </div>
 }
 
-<ap-apprentice-passport [passport]="f.passport()" (closed)="f.closePassport()" (copyBrief)="copyBrief()" />
+<ap-apprentice-passport
+  [passport]="f.passport()"
+  (closed)="f.closePassport()"
+  (copyBrief)="copyBrief()"
+/>
 
 @if (f.canLogSprint()) {
   <ap-sprint-mark-dialog

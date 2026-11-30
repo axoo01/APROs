@@ -1,9 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CohortHealthStore } from '../../../../core/state/cohort-health.store';
 import { ApprenticePassportComponent } from '../../../../shared/components/apprentice-passport/apprentice-passport.component';
 import { AvatarComponent } from '../../../../shared/components/avatar/avatar.component';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
+import {
+  GlassSelectComponent,
+  type GlassSelectOption,
+} from '../../../../shared/components/glass-select/glass-select.component';
+import {
+  RosterToolbarComponent,
+  type SpecializationChip,
+} from '../../../../shared/components/roster-toolbar/roster-toolbar.component';
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { colorTagVar } from '../../../../shared/utils/color-tag.util';
 import { ReadinessBannerComponent } from '../../components/readiness-banner/readiness-banner.component';
@@ -30,8 +47,10 @@ interface Column {
   imports: [
     ApprenticePassportComponent,
     AvatarComponent,
+    GlassSelectComponent,
     IconComponent,
     PageHeaderComponent,
+    RosterToolbarComponent,
     ReadinessBannerComponent,
     ReadinessReportComponent,
     VibeCheckComponent,
@@ -61,15 +80,25 @@ export class ApprenticesPage {
         this.f.healthView.set(view);
         if (spec) this.f.specFilter.set(spec);
         const [key, dir] = (sort ?? '').split('-');
-        const keys: Record<string, ApprenticeSortKey> = { name: 'NAME', coach: 'COACH', vibe: 'VIBE', readiness: 'READINESS' };
-        if (key && keys[key]) this.f.sort.set({ key: keys[key], dir: dir === 'desc' ? 'desc' : 'asc' });
+        const keys: Record<string, ApprenticeSortKey> = {
+          name: 'NAME',
+          coach: 'COACH',
+          vibe: 'VIBE',
+          readiness: 'READINESS',
+        };
+        if (key && keys[key])
+          this.f.sort.set({ key: keys[key], dir: dir === 'desc' ? 'desc' : 'asc' });
         else if (view) this.f.sort.set({ key: 'VIBE', dir: view === 'thriving' ? 'desc' : 'asc' });
       });
     });
   }
 
   protected clearHealthView(): void {
-    void this.router.navigate([], { queryParams: { view: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    void this.router.navigate([], {
+      queryParams: { view: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
   protected readonly reportOpen = signal(false);
 
@@ -99,7 +128,23 @@ export class ApprenticesPage {
     return s.key !== key ? 'none' : s.dir === 'asc' ? 'ascending' : 'descending';
   }
 
-  /** Phone sort menu: "NAME:asc" etc. */
+  /** Track dropdown: every specialization (no counts on the directory). */
+  protected readonly trackChips = computed<readonly SpecializationChip[]>(() =>
+    this.f
+      .specializations()
+      .map((s) => ({ specialization: s, badge: null, done: false, hint: '' })),
+  );
+
+  /** Phone sort menu (the table headers sort on desktop): "NAME:asc" etc. */
+  protected readonly sortSelectOptions = computed<readonly GlassSelectOption[]>(() =>
+    this.sortOptions
+      .filter((o) => o.key !== 'READINESS' || this.f.showReadiness())
+      .flatMap((o) => [
+        { value: `${o.key}:asc`, label: `${o.label} ↑`, short: `${o.label} ↑` },
+        { value: `${o.key}:desc`, label: `${o.label} ↓`, short: `${o.label} ↓` },
+      ]),
+  );
+
   protected pickSort(value: string): void {
     const [key, dir] = value.split(':') as [ApprenticeSortKey, 'asc' | 'desc'];
     this.f.sort.set({ key, dir });
@@ -113,13 +158,18 @@ export class ApprenticesPage {
   protected standingTone(r: ApprenticeRow): string {
     if (!r.health) return 'bg-surface-2 text-fg-subtle';
     if (!this.f.showReadiness()) return 'bg-surface-2 text-fg';
-    return r.health.readiness === 'READY' ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning';
+    return r.health.readiness === 'READY'
+      ? 'bg-success-soft text-success'
+      : 'bg-warning-soft text-warning';
   }
 
   protected standingLabel(r: ApprenticeRow): string {
     if (r.apprentice.status === 'WITHDRAWN') return 'Withdrawn';
-    if (this.f.showReadiness()) return r.health?.readiness === 'READY' ? 'Ready' : 'Pairing Support';
-    return r.health?.sprintAverage !== null && r.health?.sprintAverage !== undefined ? `Avg ${r.health.sprintAverage}` : '—';
+    if (this.f.showReadiness())
+      return r.health?.readiness === 'READY' ? 'Ready' : 'Pairing Support';
+    return r.health?.sprintAverage !== null && r.health?.sprintAverage !== undefined
+      ? `Avg ${r.health.sprintAverage}`
+      : '—';
   }
 
   protected copyBrief(): void {

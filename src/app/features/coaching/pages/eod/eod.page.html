@@ -1,76 +1,80 @@
-<ap-page-header
-  eyebrow="Coaching"
-  title="Today's EOD"
-  [subtitle]="(f.date() | date: 'EEEE, d MMMM') + ' · ' + (f.cohort()?.displayName ?? '')"
->
+<ap-page-header title="Today's EOD">
   @if (f.canUndo()) {
     <button type="button" class="btn btn-ghost hidden sm:inline-flex" (click)="f.undoLast()">
       <ap-icon name="undo" [size]="16" /> Undo
     </button>
   }
-  <a routerLink="/coaching/eod/log" class="btn btn-secondary">EOD Log <ap-icon name="arrow-right" [size]="16" /></a>
-  <a routerLink="/coaching/behavior" class="btn btn-secondary">Weekly Behavior <ap-icon name="arrow-right" [size]="16" /></a>
+  <a routerLink="/coaching/eod/log" class="btn btn-ghost px-3">
+    <span class="hidden sm:inline">EOD Log</span><span class="sm:hidden">Log</span>
+    <ap-icon name="arrow-right" [size]="16" />
+  </a>
+  <a routerLink="/coaching/behavior" class="btn btn-ghost px-3">
+    <span class="hidden sm:inline">Weekly Behavior</span><span class="sm:hidden">Behavior</span>
+    <ap-icon name="arrow-right" [size]="16" />
+  </a>
 </ap-page-header>
 
 @if (f.dateCheck(); as check) {
   @if (!check.allowed) {
-    <p class="mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
+    <p
+      class="mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
+      role="alert"
+    >
       <ap-icon name="alert" [size]="16" class="mt-0.5" />
-      Today is a {{ check.reason === 'WEEKEND' ? 'weekend' : 'holiday' }} for this cohort — EOD can't be recorded.
+      Today is a {{ check.reason === 'WEEKEND' ? 'weekend' : 'holiday' }} for this cohort — EOD
+      can't be recorded.
     </p>
   } @else if (check.warning) {
-    <p class="mb-4 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning" role="note">
+    <p
+      class="mb-4 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning"
+      role="note"
+    >
       <ap-icon name="info" [size]="16" class="mt-0.5" />
-      Today is a {{ check.warning === 'WEEKEND' ? 'weekend' : 'holiday' }} — recording is allowed in Demo Mode.
+      Today is a {{ check.warning === 'WEEKEND' ? 'weekend' : 'holiday' }} — recording is allowed in
+      Demo Mode.
     </p>
   }
 }
 
-@if (f.total() > 0) {
-  <!-- Floating glass island: pulse counters + progress stay in reach while the list scrolls. -->
-  <div
-    class="glass sticky top-[var(--shell-top)] z-20 overflow-hidden rounded-2xl border p-1.5"
-  >
-    <ap-eod-status-tabs [counts]="f.counts()" [panelId]="panelId" [(active)]="f.activeBucket" />
-    <div
-      class="mx-1.5 mt-1.5 h-1 overflow-hidden rounded-full bg-surface-2"
-      role="progressbar"
-      aria-label="EOD progress"
-      [attr.aria-valuenow]="f.logged()"
-      aria-valuemin="0"
-      [attr.aria-valuemax]="f.total()"
-    >
-      <div
-        class="h-full rounded-full bg-success transition-[width] duration-500 ease-[var(--ease-out-quart)]"
-        [style.width.%]="f.progress() * 100"
-      ></div>
-    </div>
-  </div>
-}
-<p class="sr-only" aria-live="polite" aria-atomic="true">{{ liveSummary() }}</p>
-
-<ap-roster-filter-bar
-  class="mt-4 block"
+<!-- One glass toolbar: EOD buckets (pinned while the list scrolls) · search · coach · track. -->
+<ap-roster-toolbar
   [chips]="f.chips()"
   [coaches]="f.coaches()"
-  [showMine]="f.showMine()"
+  [me]="f.me()"
   [search]="f.searchText()"
   [(spec)]="f.specFilter"
   [(coach)]="f.coachFilter"
   (searchChange)="f.setSearch($event)"
-/>
+>
+  @if (f.total() > 0) {
+    <ap-eod-status-tabs
+      toolbarStart
+      [counts]="f.counts()"
+      [panelId]="panelId"
+      [(active)]="f.activeBucket"
+    />
+  }
+</ap-roster-toolbar>
+<p class="sr-only" aria-live="polite" aria-atomic="true">{{ liveSummary() }}</p>
 
 @if (f.total() > 0 && f.notCheckedIn().length && f.activeBucket() === 'NOT_LOGGED') {
-  <p class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-info-soft px-4 py-3 text-sm text-info" role="note">
+  <p
+    class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-info-soft px-4 py-3 text-sm text-info"
+    role="note"
+  >
     <ap-icon name="info" [size]="16" />
     {{ f.notCheckedIn().length }} not checked in yet — they join the queue once marked present.
-    <a routerLink="/attendance" class="font-semibold underline underline-offset-2">Open Today's Sweep</a>
+    <a routerLink="/attendance" class="font-semibold underline underline-offset-2"
+      >Open Today's Sweep</a
+    >
   </p>
 }
 
 @if (f.total() === 0) {
   <!-- Nothing to rate yet: one compact prompt instead of four zero counters and a large empty box. -->
-  <div class="card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 [animation:fade-up_240ms_var(--ease-out-quart)]">
+  <div
+    class="card mt-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 [animation:fade-up_240ms_var(--ease-out-quart)]"
+  >
     <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-info-soft text-info">
       <ap-icon name="users" [size]="20" />
     </span>
@@ -86,7 +90,9 @@
         }
       </p>
     </div>
-    <a routerLink="/attendance" class="btn btn-primary shrink-0">Open Today's Sweep <ap-icon name="arrow-right" [size]="16" /></a>
+    <a routerLink="/attendance" class="btn btn-primary shrink-0"
+      >Open Today's Sweep <ap-icon name="arrow-right" [size]="16"
+    /></a>
   </div>
 } @else {
   <section
@@ -98,29 +104,40 @@
     (keydown)="onListKey($event)"
   >
     @if (f.activeBucket() === 'NOT_LOGGED' && f.isDone() && f.visibleCount() === 0) {
-      <div class="card mt-4 flex flex-col items-center px-6 py-10 text-center [animation:fade-up_320ms_var(--ease-out-quart)]">
+      <div
+        class="card mt-4 flex flex-col items-center px-6 py-10 text-center [animation:fade-up_320ms_var(--ease-out-quart)]"
+      >
         <span class="grid size-12 place-items-center rounded-2xl bg-success-soft text-success">
           <ap-icon name="circle-check" [size]="24" />
         </span>
         <h2 class="mt-3 text-lg font-semibold">EOD logged for everyone present</h2>
         <p class="mt-1 max-w-md text-sm text-fg-muted">
-          {{ f.tally().ON_PACE }} on pace · {{ f.tally().NEEDS_SUPPORT }} need support · {{ f.tally().BLOCKED }} blocked
+          {{ f.tally().ON_PACE }} on pace · {{ f.tally().NEEDS_SUPPORT }} need support ·
+          {{ f.tally().BLOCKED }} blocked
           {{ f.scopeLabel() ? '· ' + f.scopeLabel() : '' }}
         </p>
         @if (f.tally().NEEDS_SUPPORT + f.tally().BLOCKED > 0) {
-          <button type="button" class="btn btn-secondary mt-4" (click)="f.activeBucket.set(f.tally().BLOCKED ? 'BLOCKED' : 'NEEDS_SUPPORT')">
+          <button
+            type="button"
+            class="btn btn-secondary mt-4"
+            (click)="f.activeBucket.set(f.tally().BLOCKED ? 'BLOCKED' : 'NEEDS_SUPPORT')"
+          >
             Review who's behind <ap-icon name="arrow-right" [size]="16" />
           </button>
         }
       </div>
     } @else if (f.visibleCount() === 0) {
-      <div class="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+      <div
+        class="mt-4 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-12 text-center"
+      >
         <span class="grid size-12 place-items-center rounded-2xl bg-surface-2 text-fg-subtle">
           <ap-icon [name]="f.total() === 0 ? 'users' : 'search'" [size]="22" />
         </span>
         @if (f.total() === 0) {
           <p class="mt-3 font-semibold">No one present in this scope yet</p>
-          <p class="mt-1 max-w-sm text-sm text-fg-muted">EOD pacing lists apprentices marked Present or Late today.</p>
+          <p class="mt-1 max-w-sm text-sm text-fg-muted">
+            EOD pacing lists apprentices marked Present or Late today.
+          </p>
         } @else {
           <p class="mt-3 font-semibold">{{ emptyCopy[f.activeBucket()].title }}</p>
           <p class="mt-1 max-w-sm text-sm text-fg-muted">{{ emptyCopy[f.activeBucket()].body }}</p>
@@ -128,10 +145,21 @@
       </div>
     } @else {
       @for (g of f.groups(); track g.specialization?.id ?? 'none') {
-        <section class="mt-5" [attr.aria-label]="(g.specialization?.name ?? 'No specialization') + ', ' + g.entries.length">
-          <h3 class="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-fg-subtle">
+        <section
+          class="mt-5"
+          [attr.aria-label]="
+            (g.specialization?.name ?? 'No specialization') + ', ' + g.entries.length
+          "
+        >
+          <h3
+            class="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-fg-subtle"
+          >
             @if (g.specialization; as s) {
-              <span class="size-2 rounded-full" [style.background-color]="tagColor(s.colorTag)" aria-hidden="true"></span>
+              <span
+                class="size-2 rounded-full"
+                [style.background-color]="tagColor(s.colorTag)"
+                aria-hidden="true"
+              ></span>
               {{ s.name }}
             } @else {
               No specialization
@@ -140,7 +168,11 @@
           </h3>
           <ul class="mt-2.5 grid grid-cols-2 gap-2 sm:gap-2.5 2xl:grid-cols-3">
             @for (e of g.entries; track e.id) {
-              <li [attr.data-revealing]="e.revealing" animate.enter="sweep-enter" (animate.leave)="onCardLeave($event)">
+              <li
+                [attr.data-revealing]="e.revealing"
+                animate.enter="sweep-enter"
+                (animate.leave)="onCardLeave($event)"
+              >
                 <ap-eod-card
                   [entry]="e"
                   [disabled]="!f.canRecord()"
@@ -183,6 +215,8 @@
     />
   }
 </div>
+
+<ap-shortcuts-help class="mt-4 hidden lg:block" [shortcuts]="shortcuts" />
 
 @if (showCloseout()) {
   <div

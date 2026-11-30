@@ -101,7 +101,7 @@ export class BehaviorFacade {
   readonly cohort = this.ctx.activeCohort;
   readonly today = this.clock.today;
   readonly coaches = this.refs.coachOptions;
-  readonly showMine = this.refs.currentUserIsCoach;
+  readonly me = this.refs.myCoachOption;
 
   // ── Sources ────────────────────────────────────────────────────────────────
   private readonly cohortId = computed(() => this.cohort()?.id ?? null);
