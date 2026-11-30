@@ -181,6 +181,7 @@
   --ap-panel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%);
   --ap-lens-base: rgb(255 255 255 / 0.9);
   --ap-glass-thick: rgb(255 255 255 / 0.78);
+  --ap-glass-bar: rgb(255 255 255 / 0.78); /* sticky toolbar + closeout capsule */
   --ap-glass: rgb(255 255 255 / 0.62);
   --ap-glass-strong: rgb(255 255 255 / 0.7);
   --ap-glass-line: rgb(255 255 255 / 0.65);
@@ -203,6 +204,7 @@
   --ap-action-hover: var(--color-primary-400);
   --ap-on-action: var(--color-white);
   --ap-accent: var(--color-orange-500);
+  --ap-accent-fg: var(--color-orange-700); /* accent as text on glass: AA on light surfaces */
   --ap-accent-soft: var(--color-orange-50);
   --ap-focus: var(--color-orange-500);
   --ap-brand-panel: var(--color-primary-500);
@@ -252,6 +254,7 @@
   --ap-panel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 40%);
   --ap-lens-base: rgb(255 255 255 / 0.1);
   --ap-glass-thick: rgb(8 32 47 / 0.78);
+  --ap-glass-bar: rgb(8 32 47 / 0.86);
   --ap-glass: rgb(8 32 47 / 0.6);
   --ap-glass-strong: rgb(8 40 59 / 0.42);
   --ap-glass-line: rgb(255 255 255 / 0.12);
@@ -273,6 +276,7 @@
   --ap-action-hover: var(--color-orange-400);
   --ap-on-action: var(--color-primary-900);
   --ap-accent: var(--color-orange-400);
+  --ap-accent-fg: var(--color-orange-300);
   --ap-accent-soft: rgb(255 90 0 / 0.14);
   --ap-focus: var(--color-orange-400);
   --ap-brand-panel: var(--color-primary-800);
@@ -318,6 +322,7 @@
   --color-action-hover: var(--ap-action-hover);
   --color-on-action: var(--ap-on-action);
   --color-accent: var(--ap-accent);
+  --color-accent-fg: var(--ap-accent-fg);
   --color-accent-soft: var(--ap-accent-soft);
   --color-focus: var(--ap-focus);
   --color-brand-panel: var(--ap-brand-panel);

@@ -1,0 +1,10 @@
+/*
+ * Closeout-only frost, heavier than the shared `glass` (20px blur over a 62% tint).
+ * Past ~20px the blur alone barely changes what you see, so the thicker tint does most of the work.
+ * Component CSS is unlayered, so it always beats the `glass` utility; tune these two values.
+ */
+.closeout-glass {
+  background-color: var(--ap-glass-bar);
+  backdrop-filter: saturate(180%) blur(40px);
+  -webkit-backdrop-filter: saturate(180%) blur(40px);
+}

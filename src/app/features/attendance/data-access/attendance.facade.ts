@@ -121,7 +121,7 @@ export class AttendanceFacade {
   // ── Filters ────────────────────────────────────────────────────────────────
   readonly activeBucket = signal<AttendanceBucket>('NOT_HERE_YET');
   readonly coaches = this.refs.coachOptions;
-  readonly showMine = this.refs.currentUserIsCoach;
+  readonly me = this.refs.myCoachOption;
   readonly specFilter = signal<SpecFilter>('ALL');
   readonly coachFilter = signal<CoachFilter>('ALL');
   readonly searchText = signal('');

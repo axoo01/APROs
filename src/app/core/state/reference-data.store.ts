@@ -33,4 +33,9 @@ export class ReferenceDataStore {
   });
   /** The signed-in user coaches apprentices (drives the "Mine" filter). */
   readonly currentUserIsCoach = computed(() => this.currentUser()?.role === 'COACH');
+  /** The signed-in coach as a coach-filter option ("Mine (First name)"); null for non-coaches. */
+  readonly myCoachOption = computed(() => {
+    const u = this.currentUser();
+    return u?.role === 'COACH' ? { id: u.id, name: u.fullName } : null;
+  });
 }

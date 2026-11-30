@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IconComponent, type IconName } from '../icon/icon.component';
 
 /**
- * Sticky end-of-sweep action shared by sweep-style screens (attendance, EOD).
+ * End-of-sweep action shared by sweep-style screens (attendance, EOD, behavior): a glass capsule with a liquid
+ * (accent glow, no fill) button.
  * Rendered by the page only while items remain.
  */
 @Component({
@@ -14,8 +15,7 @@ import { IconComponent, type IconName } from '../icon/icon.component';
 })
 export class CloseoutBarComponent {
   readonly remaining = input.required<number>();
-  readonly total = input.required<number>();
-  /** e.g. "not here", "not logged" — completes "X of Y still …". */
+  /** e.g. "not here", "not logged" — completes "X still …". */
   readonly pendingLabel = input.required<string>();
   /** Outcome applied to the remainder, e.g. "Absent", "On Pace". */
   readonly outcome = input.required<string>();

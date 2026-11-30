@@ -1,0 +1,40 @@
+<button
+  #trigger
+  type="button"
+  class="help-trigger"
+  aria-keyshortcuts="Shift+?"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="panelId"
+  [attr.popovertarget]="panelId"
+>
+  <ap-icon name="keyboard" [size]="15" />
+  Shortcuts
+  <kbd class="key">?</kbd>
+</button>
+
+<div
+  #panel
+  [id]="panelId"
+  popover="auto"
+  class="glass-menu"
+  role="dialog"
+  aria-label="Keyboard shortcuts"
+  (beforetoggle)="onBeforeToggle($event)"
+  (toggle)="onToggle($event)"
+>
+  <div class="p-2.5 sm:w-72">
+    <p class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Keyboard shortcuts</p>
+    <dl class="mt-3 space-y-2.5 text-sm">
+      @for (s of shortcuts(); track s.label) {
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-fg-muted">{{ s.label }}</dt>
+          <dd class="flex shrink-0 gap-1">
+            @for (k of s.keys; track k) {
+              <kbd class="min-w-6 rounded-md border border-line bg-surface-2/60 px-1.5 text-center text-[11px] font-semibold">{{ k }}</kbd>
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  </div>
+</div>

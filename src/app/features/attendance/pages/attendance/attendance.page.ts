@@ -1,16 +1,16 @@
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   type AnimationCallbackEvent,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  type ElementRef,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { type AttendanceStatus, type Id } from '../../../../domain';
 import { IconComponent } from '../../../../shared/components/icon/icon.component';
@@ -25,7 +25,9 @@ import { CloseoutSheetComponent } from '../../components/closeout-sheet/closeout
 import { DayPulseComponent } from '../../components/day-pulse/day-pulse.component';
 import { DaySummaryComponent } from '../../components/day-summary/day-summary.component';
 import { StatusDrawerComponent } from '../../components/status-drawer/status-drawer.component';
-import { RosterFilterBarComponent } from '../../../../shared/components/roster-filter-bar/roster-filter-bar.component';
+import { RosterToolbarComponent } from '../../../../shared/components/roster-toolbar/roster-toolbar.component';
+import { ShortcutsHelpComponent } from '../../../../shared/components/shortcuts-help/shortcuts-help.component';
+import { SWEEP_SHORTCUTS } from '../../attendance-shortcuts.const';
 import { AttendanceFacade, type SweepEntry } from '../../data-access/attendance.facade';
 
 /** Height the docked closeout bar occupies, so toasts float above it. */
@@ -44,7 +46,6 @@ const EMPTY_COPY = {
 @Component({
   selector: 'ap-attendance-page',
   imports: [
-    DatePipe,
     RouterLink,
     IconComponent,
     PageHeaderComponent,
@@ -55,7 +56,8 @@ const EMPTY_COPY = {
     DayPulseComponent,
     DaySummaryComponent,
     StatusDrawerComponent,
-    RosterFilterBarComponent,
+    RosterToolbarComponent,
+    ShortcutsHelpComponent,
   ],
   providers: [AttendanceFacade],
   templateUrl: './attendance.page.html',
@@ -70,6 +72,7 @@ export class AttendancePage {
   protected readonly tagColor = colorTagVar;
   protected readonly panelId = 'sweep-panel';
   protected readonly emptyCopy = EMPTY_COPY;
+  protected readonly shortcuts = SWEEP_SHORTCUTS;
 
   protected readonly details = signal<{ id: Id; preset: AttendanceStatus | null } | null>(null);
   protected readonly detailsEntry = computed(() => {
@@ -78,7 +81,10 @@ export class AttendancePage {
   });
   protected readonly closeoutOpen = signal(false);
 
-  protected readonly showCloseout = computed(() => this.f.canRecord() && this.f.remaining().length > 0);
+  /** Appears once the sweep has started (first mark in scope) and while anyone is still unaccounted for. */
+  protected readonly showCloseout = computed(
+    () => this.f.canRecord() && this.f.swept() > 0 && this.f.remaining().length > 0,
+  );
   protected readonly showSummary = computed(
     () => this.f.activeBucket() === 'NOT_HERE_YET' && this.f.isSwept() && this.f.visibleCount() === 0,
   );
@@ -89,7 +95,10 @@ export class AttendancePage {
   });
 
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
-  private readonly filterBar = viewChild.required(RosterFilterBarComponent);
+  private readonly toolbar = viewChild.required(RosterToolbarComponent);
+  /** Rail row (xl) and under-list row (lg); `?` opens whichever is on screen. */
+  private readonly helps = viewChildren(ShortcutsHelpComponent, { read: ElementRef });
+  private readonly helpCmps = viewChildren(ShortcutsHelpComponent);
 
   constructor() {
     effect(() => this.toasts.bottomInset.set(this.showCloseout() ? CLOSEOUT_DOCK_PX : 0));
@@ -164,7 +173,11 @@ export class AttendancePage {
 
     if (event.key === '/' && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
-      this.filterBar().focusSearch();
+      this.toolbar().focusSearch();
+    } else if (event.key === '?') {
+      event.preventDefault();
+      const i = this.helps().findIndex((h) => (h.nativeElement as HTMLElement).checkVisibility());
+      this.helpCmps()[i]?.toggle();
     } else if (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey) && !event.shiftKey) {
       event.preventDefault();
       this.f.undoLast();

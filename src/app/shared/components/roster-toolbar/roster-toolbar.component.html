@@ -1,0 +1,55 @@
+<div class="toolbar">
+  <div class="toolbar-start">
+    <ng-content select="[toolbarStart]" />
+  </div>
+
+  <div class="toolbar-filters">
+    <label class="search">
+      <span class="sr-only">Search apprentices</span>
+      <ap-icon name="search" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle" />
+      <input
+        #searchInput
+        type="search"
+        class="search-input"
+        placeholder="Search"
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-keyshortcuts="/"
+        [value]="search()"
+        (input)="onSearch($event)"
+        (keydown.escape)="clearSearch()"
+      />
+      @if (search()) {
+        <button
+          type="button"
+          class="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
+          aria-label="Clear search"
+          (click)="clearSearch()"
+        >
+          <ap-icon name="x" [size]="15" />
+        </button>
+      }
+    </label>
+
+    <ap-glass-select
+      class="filter"
+      label="Coach"
+      icon="users"
+      align="end"
+      [options]="coachOptions()"
+      [value]="coach()"
+      (valueChange)="setCoach($event)"
+    />
+    @if (chips().length) {
+      <ap-glass-select
+        class="filter"
+        label="Track"
+        icon="layers"
+        align="end"
+        [options]="trackOptions()"
+        [value]="spec()"
+        (valueChange)="setSpec($event)"
+      />
+    }
+  </div>
+</div>

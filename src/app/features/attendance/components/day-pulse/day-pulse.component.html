@@ -2,8 +2,8 @@
   <section class="card p-5">
     <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Day pulse</h2>
     <div class="mt-4 flex items-center gap-4">
-      <ap-status-donut [tally]="summary()" [of]="total()" [size]="96" [thickness]="12">
-        <p class="font-display text-lg font-semibold tabular-nums leading-none">
+      <ap-status-donut [tally]="summary()" [of]="total()" [size]="88" [thickness]="10">
+        <p class="font-display text-base font-semibold tabular-nums leading-none">
           {{ total() === 0 ? 0 : swept() / total() | percent }}
         </p>
       </ap-status-donut>
@@ -12,27 +12,35 @@
           {{ swept() }}<span class="text-base text-fg-subtle"> / {{ total() }}</span>
         </p>
         <p class="text-xs text-fg-muted">swept today</p>
-        <p class="mt-2 text-xs text-fg-muted">
-          Attendance <span class="font-semibold text-fg tabular-nums">{{ summary().attendanceRate | percent }}</span>
-          · Punctuality <span class="font-semibold text-fg tabular-nums">{{ summary().punctualityRate | percent }}</span>
-        </p>
       </div>
     </div>
-    <dl class="mt-4 grid grid-cols-4 gap-1.5">
+
+    <dl class="mt-5 grid grid-cols-4 gap-2">
       @for (r of rows(); track r.key) {
-        <div class="rounded-lg px-2 py-1.5 text-center" [class]="r.tone">
-          <dt class="text-[10px] font-semibold">{{ r.key }}</dt>
-          <dd class="font-display text-base font-semibold tabular-nums" [attr.aria-label]="r.label + ' ' + r.count">
-            {{ r.count }}
-          </dd>
+        <div>
+          <dt class="flex items-center gap-1.5 text-[11px] font-semibold text-fg-subtle">
+            <span class="size-1.5 rounded-full" [style.background-color]="r.color" aria-hidden="true"></span>{{ r.key }}
+          </dt>
+          <dd class="font-display text-lg font-semibold tabular-nums" [attr.aria-label]="r.label + ' ' + r.count">{{ r.count }}</dd>
         </div>
       }
     </dl>
+
+    <dl class="mt-4 flex gap-6 border-t border-line pt-4 text-xs text-fg-muted">
+      <div>
+        <dt>Attendance</dt>
+        <dd class="mt-0.5 font-display text-base font-semibold tabular-nums text-fg">{{ summary().attendanceRate | percent }}</dd>
+      </div>
+      <div>
+        <dt>Punctuality</dt>
+        <dd class="mt-0.5 font-display text-base font-semibold tabular-nums text-fg">{{ summary().punctualityRate | percent }}</dd>
+      </div>
+    </dl>
   </section>
 
-  <section class="card p-5">
-    <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Recent</h2>
-    @if (recent().length) {
+  @if (recent().length) {
+    <section class="card p-5 [animation:fade-up_220ms_var(--ease-out-quart)]">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Recent</h2>
       <ul class="mt-2 -mx-2">
         @for (a of recent(); track a.id) {
           <li class="flex items-center gap-2 rounded-lg py-1 pl-2 [animation:fade-up_200ms_var(--ease-out-quart)]">
@@ -49,28 +57,6 @@
           </li>
         }
       </ul>
-    } @else {
-      <p class="mt-2 text-sm text-fg-muted">Changes you make appear here, each with an undo.</p>
-    }
-  </section>
-
-  <section class="card p-5">
-    <h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-fg-subtle">
-      <ap-icon name="keyboard" [size]="14" /> Shortcuts
-    </h2>
-    <dl class="mt-3 space-y-2 text-sm">
-      @for (s of shortcuts; track s.label) {
-        <div class="flex items-center justify-between gap-3">
-          <dt class="text-fg-muted">{{ s.label }}</dt>
-          <dd class="flex shrink-0 gap-1">
-            @for (k of s.keys; track k) {
-              <kbd class="min-w-6 rounded-md border border-line bg-surface-2/60 px-1.5 text-center text-[11px] font-semibold">{{
-                k
-              }}</kbd>
-            }
-          </dd>
-        </div>
-      }
-    </dl>
-  </section>
+    </section>
+  }
 </aside>

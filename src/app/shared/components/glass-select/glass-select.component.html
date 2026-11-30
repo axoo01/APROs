@@ -1,0 +1,65 @@
+<button
+  #trigger
+  type="button"
+  class="select-trigger"
+  [class.is-active]="active()"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="menuId"
+  [attr.aria-label]="label() + ': ' + (selected()?.label ?? '')"
+  [attr.popovertarget]="menuId"
+  (keydown)="onTriggerKey($event)"
+>
+  @if (selected()?.dot; as dot) {
+    <span class="size-2 shrink-0 rounded-full" [style.background-color]="dot" aria-hidden="true"></span>
+  } @else if (icon(); as i) {
+    <ap-icon [name]="i" [size]="16" class="shrink-0 text-fg-subtle" />
+  }
+  <span class="truncate sm:hidden">{{ active() ? (selected()?.short ?? selected()?.label) : label() }}</span>
+  <span class="hidden truncate sm:inline">{{ selected()?.label }}</span>
+  <ap-icon name="chevron-down" [size]="15" class="chevron shrink-0 text-fg-subtle" [class.rotate-180]="open()" />
+</button>
+
+<div
+  #menu
+  [id]="menuId"
+  popover="auto"
+  class="glass-menu"
+  role="listbox"
+  tabindex="-1"
+  [attr.aria-label]="label()"
+  (beforetoggle)="onBeforeToggle($event)"
+  (toggle)="onToggle($event)"
+  (keydown)="onMenuKey($event)"
+>
+  <p class="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-fg-subtle sm:hidden">{{ label() }}</p>
+  @for (o of options(); track o.value) {
+    @if (o.divider) {
+      <hr class="mx-2 my-1 border-line" aria-hidden="true" />
+    }
+    <button
+      type="button"
+      role="option"
+      tabindex="-1"
+      class="select-option"
+      [attr.aria-selected]="o.value === value()"
+      [attr.aria-label]="o.hint ? o.label + ', ' + o.hint : null"
+      (click)="pick(o.value)"
+    >
+      <span class="grid w-4 shrink-0 place-items-center" aria-hidden="true">
+        @if (o.value === value()) {
+          <ap-icon name="check" [size]="15" [strokeWidth]="2.5" class="text-accent-fg" />
+        }
+      </span>
+      @if (o.dot) {
+        <span class="size-2.5 shrink-0 rounded-full" [style.background-color]="o.dot" aria-hidden="true"></span>
+      }
+      <span class="min-w-0 flex-1 truncate">{{ o.label }}</span>
+      @if (o.count !== null && o.count !== undefined) {
+        <span class="shrink-0 text-xs font-semibold tabular-nums text-fg-subtle" aria-hidden="true">{{ o.count }}</span>
+      } @else if (o.done) {
+        <ap-icon name="check" [size]="14" class="shrink-0 text-status-p" aria-hidden="true" />
+      }
+    </button>
+  }
+</div>

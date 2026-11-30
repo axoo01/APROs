@@ -255,11 +255,71 @@
   }
 }
 
-/* Specialization colour as a soft glow along a card's leading edge (set `--tone`). */
+/* Specialization colour as a faint wash from a card's leading edge (set `--tone`). No coloured edge: colour stays quiet. */
 @utility spec-glow {
-  background-image:
-    linear-gradient(90deg, color-mix(in oklab, var(--tone) 85%, transparent) 0 3px, transparent 3px),
-    linear-gradient(90deg, color-mix(in oklab, var(--tone) 16%, transparent), transparent 46%);
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--tone) 9%, transparent), transparent 42%);
+}
+
+/*
+ * Liquid action: the lens recipe as a button (accent glow + accent text, no solid fill).
+ * For the page's end-of-flow action (closeout) so it reads clearly without shouting.
+ */
+@utility btn-liquid {
+  --lens-tone: var(--ap-accent);
+  background-color: color-mix(in oklab, var(--lens-tone) 12%, var(--ap-lens-base));
+  color: var(--ap-accent-fg);
+  box-shadow:
+    inset 0 1px 0 0 var(--ap-panel-highlight),
+    0 0 0 1px color-mix(in oklab, var(--lens-tone) 38%, transparent),
+    0 10px 26px -10px color-mix(in oklab, var(--lens-tone) 60%, transparent);
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--lens-tone) 20%, var(--ap-lens-base));
+  }
+}
+
+/* Floating glass menu in the top layer (`popover`): anchored below its trigger from `sm`, bottom sheet on phones. */
+@utility glass-menu {
+  position: fixed;
+  margin: 0;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.375rem;
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--ap-glass-line);
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  background-color: var(--ap-glass-thick);
+  color: var(--ap-fg);
+  box-shadow:
+    inset 0 1px 0 0 var(--ap-glass-highlight),
+    var(--shadow-float);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  &:popover-open {
+    animation: sheet-in 240ms var(--ease-out-quart);
+  }
+  &::backdrop {
+    background-color: color-mix(in oklab, var(--color-primary-900) 35%, transparent);
+  }
+  @media (min-width: 40rem) {
+    inset: auto;
+    top: var(--menu-y, 0);
+    left: var(--menu-x, 0);
+    width: max-content;
+    min-width: var(--menu-min, 12rem);
+    max-width: min(22rem, calc(100vw - 1rem));
+    max-height: min(26rem, calc(100dvh - var(--menu-y, 0px) - 1rem));
+    padding-bottom: 0.375rem;
+    border-radius: var(--radius-2xl);
+    &:popover-open {
+      animation: menu-in 160ms var(--ease-out-quart);
+    }
+    &::backdrop {
+      background-color: transparent;
+    }
+  }
 }
 
 /* Cheap hover lift for interactive cards (transform + shadow only). */
@@ -456,6 +516,7 @@
     --ap-surface: var(--ap-surface-solid);
     --ap-glass: var(--ap-surface-solid);
     --ap-glass-thick: var(--ap-surface-solid);
+    --ap-glass-bar: var(--ap-surface-solid);
   }
 }
 
@@ -465,6 +526,7 @@
   .theme-dark {
     --ap-glass: var(--ap-surface-solid);
     --ap-glass-thick: var(--ap-surface-solid);
+    --ap-glass-bar: var(--ap-surface-solid);
   }
 }
 

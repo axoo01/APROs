@@ -1,0 +1,74 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* Glass pill trigger; an active (non-"all") filter gets the neutral lens with a faint accent glow. */
+.select-trigger {
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--ap-panel-line);
+  background-color: var(--ap-surface);
+  box-shadow:
+    inset 0 1px 0 0 var(--ap-panel-highlight),
+    0 0 0 1px var(--ap-panel-edge);
+  color: var(--ap-fg-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    box-shadow 150ms,
+    transform 150ms var(--ease-out-quart);
+  &:hover {
+    color: var(--ap-fg);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+  &.is-active,
+  &[aria-expanded='true'] {
+    color: var(--ap-fg);
+    border-color: transparent;
+    background-color: color-mix(in oklab, var(--ap-accent) 6%, var(--ap-lens-base));
+    box-shadow:
+      inset 0 1px 0 0 var(--ap-panel-highlight),
+      0 0 0 1px color-mix(in oklab, var(--ap-accent) 26%, transparent),
+      0 8px 20px -12px color-mix(in oklab, var(--ap-accent) 55%, transparent);
+  }
+}
+
+.chevron {
+  margin-left: auto;
+  transition: transform 200ms var(--ease-out-quart);
+}
+
+.select-option {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 0.625rem 0.875rem;
+  border-radius: var(--radius-xl);
+  color: var(--ap-fg);
+  font-size: 0.875rem;
+  text-align: left;
+  &:hover,
+  &:focus-visible {
+    background-color: var(--ap-surface-2);
+  }
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+  &[aria-selected='true'] {
+    font-weight: 600;
+  }
+}
