@@ -60,6 +60,16 @@ describe('health score rules', () => {
     expect(assessHealth(input({ attendance: att(14, 2, 4) })).tier).toBe('THRIVING');
   });
 
+  it('names the area to support first', () => {
+    expect(assessHealth(input()).focus).toBeNull();
+    expect(assessHealth(input({ absenceStreak: 3, behaviorTrend: ['-L'] })).focus).toBe('ATTENDANCE');
+    expect(assessHealth(input({ behaviorTrend: ['+M', '-L'] })).focus).toBe('BEHAVIOR');
+    expect(assessHealth(input({ recentEod: eod(3, 0, 2) })).focus).toBe('EOD');
+    expect(assessHealth(input({ attendance: att(19, 0, 1), behaviorTrend: ['+M', '-M'], behindStreak: 2 })).focus).toBe('EOD');
+    // A score-only flag follows the first weak pillar in the reasons ("Attendance 73%").
+    expect(assessHealth(input({ attendance: att(12, 4, 6), eod: eod(10, 6, 4), behaviorTrend: ['+L'] })).focus).toBe('ATTENDANCE');
+  });
+
   it('derives Phase 2 readiness', () => {
     expect(phaseTwoReadiness({ score: 82, tier: 'WATCHLIST' })).toBe('READY');
     expect(phaseTwoReadiness({ score: 69, tier: 'THRIVING' })).toBe('NEEDS_PAIRING');

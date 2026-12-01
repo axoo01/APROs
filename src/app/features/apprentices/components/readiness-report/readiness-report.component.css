@@ -1,0 +1,23 @@
+/* Strip dot: amber = needs pairing, green = ready; a ring marks "scores ready but At Risk". */
+.strip-dot {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--ap-warning);
+  box-shadow: 0 0 0 2px var(--ap-surface-solid);
+  transition: transform 150ms var(--ease-out-quart);
+  &.is-ready {
+    background-color: var(--ap-success);
+  }
+  &.is-held {
+    background-color: var(--ap-surface-solid);
+    box-shadow:
+      inset 0 0 0 2.5px var(--ap-warning),
+      0 0 0 2px var(--ap-surface-solid);
+  }
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.4);
+  }
+}

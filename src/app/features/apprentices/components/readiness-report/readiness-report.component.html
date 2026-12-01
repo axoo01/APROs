@@ -1,45 +1,117 @@
 <section id="readiness-report" class="card mt-3 p-4 sm:p-5" aria-label="Phase 2 readiness breakdown">
-  <div class="grid gap-6 lg:grid-cols-2">
-    @for (g of groups; track g.key) {
-      @let list = rowsOf(g.key);
-      <div class="min-w-0">
-        <h3 class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide" [class]="g.tone">
-          {{ g.title }} <span class="tabular-nums">{{ list.length }}</span>
-        </h3>
-        <ul class="mt-2 divide-y divide-line">
-          @for (r of list; track r.entry.id) {
-            <li>
-              <button
-                type="button"
-                class="flex w-full items-start gap-3 rounded-lg py-2.5 text-left transition-colors hover:bg-surface-2/60 focus-visible:bg-surface-2"
-                (click)="openPassport.emit(r.entry.id)"
-              >
-                <ap-avatar [name]="r.entry.name" [src]="r.entry.apprentice.avatarUrl" [size]="32" />
-                <span class="min-w-0 flex-1">
-                  <span class="flex items-center gap-2">
-                    <span class="truncate text-sm font-medium">{{ r.entry.name }}</span>
-                    @if (r.entry.specialization; as s) {
-                      <span class="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-fg-muted">
-                        <span class="size-1.5 rounded-full" [style.background-color]="tag(s.colorTag)"></span>{{ s.code }}
-                      </span>
-                    }
+  <!-- A · Score strip: everyone against the ready cut-off. -->
+  <figure class="pb-1">
+    <figcaption class="flex items-center justify-between text-xs text-fg-muted">
+      <span class="font-semibold uppercase tracking-wider text-fg-subtle">Composite score</span>
+      <span class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-warning"></span>Needs pairing</span>
+        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-success"></span>Ready</span>
+        <span class="inline-flex items-center gap-1.5"
+          ><span class="size-2 rounded-full ring-2 ring-inset ring-warning"></span>Ready score, At Risk</span
+        >
+      </span>
+    </figcaption>
+    <div class="relative mx-1.5 mt-4" [style.height.px]="dots().height + 22">
+      <!-- ready zone tint + cut-off line -->
+      <span
+        class="absolute inset-y-0 right-0 rounded-md bg-success-soft/50"
+        [style.left.%]="axis().cutoffLeft"
+        aria-hidden="true"
+      ></span>
+      <span class="absolute inset-y-0 border-l border-dashed border-success/70" [style.left.%]="axis().cutoffLeft" aria-hidden="true"></span>
+      <ul class="absolute inset-x-0 top-1" [style.height.px]="dots().height" aria-label="Apprentices by composite score">
+        @for (d of dots().dots; track d.id) {
+          <li class="absolute -translate-x-1/2" [style.left.%]="d.left" [style.bottom.px]="d.row * dotGap">
+            <button
+              type="button"
+              class="strip-dot"
+              [class.is-ready]="d.ready"
+              [class.is-held]="d.heldBack"
+              [title]="d.name + ' · ' + d.score + (d.heldBack ? ' · At Risk' : '')"
+              [attr.aria-label]="d.name + ', ' + d.score + (d.ready ? ', ready' : ', needs pairing')"
+              (click)="openPassport.emit(d.id)"
+            ></button>
+          </li>
+        }
+      </ul>
+      <div class="absolute inset-x-0 bottom-0 h-px bg-line" aria-hidden="true"></div>
+      @for (t of axis().ticks; track t.value) {
+        <span
+          class="absolute bottom-[-1.25rem] -translate-x-1/2 text-[11px] tabular-nums"
+          [class]="t.value === cutoff ? 'font-semibold text-success' : 'text-fg-subtle'"
+          [style.left.%]="t.left"
+          >{{ t.value }}</span
+        >
+      }
+    </div>
+  </figure>
+
+  <div class="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-8">
+    <!-- B · Needs pairing, grouped by the area to support. -->
+    <div class="min-w-0">
+      <h3 class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-warning">
+        Needs pairing support <span class="tabular-nums">{{ needsPairing().length }}</span>
+      </h3>
+      @for (g of pairingGroups(); track g.focus) {
+        <div class="mt-3">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">
+            {{ g.label }} <span class="tabular-nums">· {{ g.rows.length }}</span>
+          </p>
+          <ul class="mt-1">
+            @for (r of g.rows; track r.entry.id) {
+              <li>
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-2/60 focus-visible:bg-surface-2"
+                  (click)="openPassport.emit(r.entry.id)"
+                >
+                  <ap-avatar [name]="r.entry.name" [src]="r.entry.apprentice.avatarUrl" [size]="32" />
+                  <span class="min-w-0 flex-1">
+                    <span class="flex items-center gap-2">
+                      <span class="truncate text-sm font-medium">{{ r.entry.name }}</span>
+                      @if (r.entry.specialization; as s) {
+                        <span class="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-fg-muted">
+                          <span class="size-1.5 rounded-full" [style.background-color]="tag(s.colorTag)"></span>{{ s.code }}
+                        </span>
+                      }
+                    </span>
+                    <span class="mt-0.5 block truncate text-xs text-fg-muted">{{ r.gap }}</span>
                   </span>
-                  <span class="mt-1 flex flex-wrap gap-1">
-                    @for (d of r.drivers; track d) {
-                      <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] text-fg-muted">{{ d }}</span>
-                    }
-                  </span>
-                </span>
-                <span class="shrink-0 rounded-full px-2 py-0.5 font-display text-sm font-semibold tabular-nums" [class]="g.chip">
-                  {{ r.entry.health.score }}
-                </span>
-              </button>
-            </li>
-          } @empty {
-            <li class="py-4 text-sm text-fg-muted">{{ g.key === 'pairing' ? 'Everyone in scope is ready. 🎉' : 'No one yet.' }}</li>
-          }
-        </ul>
-      </div>
-    }
+                  <span class="shrink-0 font-display text-sm font-semibold tabular-nums text-warning">{{ r.entry.health.score }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      } @empty {
+        <p class="py-4 text-sm text-fg-muted">Everyone in scope is ready. 🎉</p>
+      }
+    </div>
+
+    <!-- C · Ready as a compact grid. -->
+    <div class="min-w-0">
+      <h3 class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-success">
+        Ready <span class="tabular-nums">{{ ready().length }}</span>
+      </h3>
+      <ul class="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        @for (r of ready(); track r.entry.id) {
+          <li>
+            <button
+              type="button"
+              class="glass-tile flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-2"
+              (click)="openPassport.emit(r.entry.id)"
+            >
+              @if (r.entry.specialization; as s) {
+                <span class="size-1.5 shrink-0 rounded-full" [style.background-color]="tag(s.colorTag)" aria-hidden="true"></span>
+              }
+              <span class="min-w-0 flex-1 truncate text-sm">{{ r.entry.name }}</span>
+              <span class="shrink-0 font-display text-sm font-semibold tabular-nums text-success">{{ r.entry.health.score }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="py-4 text-sm text-fg-muted">No one yet.</li>
+        }
+      </ul>
+    </div>
   </div>
 </section>

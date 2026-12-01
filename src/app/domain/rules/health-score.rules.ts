@@ -73,6 +73,15 @@ export interface HealthPillars {
   readonly behavior: number | null;
 }
 
+/** The one area to support first (drives how the readiness report groups Needs Pairing). */
+export type HealthFocus = 'ATTENDANCE' | 'EOD' | 'BEHAVIOR';
+
+export const HEALTH_FOCUS_LABELS: Readonly<Record<HealthFocus, string>> = {
+  ATTENDANCE: 'Attendance',
+  EOD: 'EOD pace',
+  BEHAVIOR: 'Behavior',
+};
+
 export interface HealthAssessment {
   /** Composite Readiness Score, whole number 0–100. */
   readonly score: number;
@@ -84,6 +93,21 @@ export interface HealthAssessment {
   readonly silentDrift: boolean;
   /** Plain-English reasons, most severe first; empty when thriving. */
   readonly reasons: readonly string[];
+  /** Area behind the first (most severe) reason; null when thriving. */
+  readonly focus: HealthFocus | null;
+}
+
+/** Lowest pillar (attendance and punctuality both count as attendance). */
+function weakestPillar(p: HealthPillars): HealthFocus {
+  const options: [HealthFocus, number | null][] = [
+    ['ATTENDANCE', Math.min(p.attendance, p.punctuality)],
+    ['EOD', p.eod],
+    ['BEHAVIOR', p.behavior],
+  ];
+  return options.reduce<[HealthFocus, number]>(
+    (min, [k, v]) => (v !== null && v < min[1] ? [k, v] : min),
+    ['ATTENDANCE', Number.POSITIVE_INFINITY],
+  )[0];
 }
 
 const pct = (rate: number): number => Math.round(rate * 100);
@@ -142,30 +166,53 @@ export function assessHealth(input: HealthInput): HealthAssessment {
   const behaviorDip = (isFlaggedRating(latest) && !isUrgentRating(latest)) || slid;
   const behaviorText = slid && !isFlaggedRating(latest) ? `behavior slipped ${previous} → ${latest}` : `${latest} behavior`;
 
-  // ── At Risk ──
-  const risk: string[] = [];
-  if (input.absenceStreak >= T.absenceStreak) risk.push(`${input.absenceStreak}d absent streak`);
-  if (isUrgentRating(latest)) risk.push('-L behavior (urgent)');
-  if (input.behindStreak >= T.behindStreak) risk.push(`${input.behindStreak}d behind on EOD`);
-  else if (input.recentEod.BLOCKED >= T.recentBlocked) risk.push(`Blocked ${input.recentEod.BLOCKED}× this week`);
-  if (score < T.atRiskScore) risk.push(`Low composite score (${score})`);
-
   // ── Weak pillars (context for any tier) ──
   const weak: string[] = [];
-  if (pillars.attendance < T.weakAttendance) weak.push(`Attendance ${pct(pillars.attendance)}%`);
-  if (pillars.punctuality < T.weakPunctuality) weak.push(`Punctuality ${pct(pillars.punctuality)}%`);
-  if (pillars.eod !== null && pillars.eod < T.weakOnPace) weak.push(`On pace ${pct(pillars.eod)}%`);
+  const weakFocus: HealthFocus[] = [];
+  const soft = (reason: string, focus: HealthFocus) => (weak.push(reason), weakFocus.push(focus));
+  if (pillars.attendance < T.weakAttendance) soft(`Attendance ${pct(pillars.attendance)}%`, 'ATTENDANCE');
+  if (pillars.punctuality < T.weakPunctuality) soft(`Punctuality ${pct(pillars.punctuality)}%`, 'ATTENDANCE');
+  if (pillars.eod !== null && pillars.eod < T.weakOnPace) soft(`On pace ${pct(pillars.eod)}%`, 'EOD');
+  /** A low score alone points at the first weak pillar named in the reasons, else the lowest pillar. */
+  const scoreFocus = weakFocus[0] ?? weakestPillar(pillars);
+
+  // ── At Risk ──
+  const risk: string[] = [];
+  const riskFocus: HealthFocus[] = [];
+  const flag = (reason: string, focus: HealthFocus) => (risk.push(reason), riskFocus.push(focus));
+  if (input.absenceStreak >= T.absenceStreak) flag(`${input.absenceStreak}d absent streak`, 'ATTENDANCE');
+  if (isUrgentRating(latest)) flag('-L behavior (urgent)', 'BEHAVIOR');
+  if (input.behindStreak >= T.behindStreak) flag(`${input.behindStreak}d behind on EOD`, 'EOD');
+  else if (input.recentEod.BLOCKED >= T.recentBlocked) flag(`Blocked ${input.recentEod.BLOCKED}× this week`, 'EOD');
+  if (score < T.atRiskScore) flag(`Low composite score (${score})`, scoreFocus);
+
 
   if (risk.length) {
     const extra = behaviorDip && !isUrgentRating(latest) ? [capitalize(behaviorText)] : [];
-    return { score, tier: 'AT_RISK', pillars, latestRating: latest, silentDrift: false, reasons: [...risk, ...extra, ...weak] };
+    return {
+      score,
+      tier: 'AT_RISK',
+      pillars,
+      latestRating: latest,
+      silentDrift: false,
+      reasons: [...risk, ...extra, ...weak],
+      focus: riskFocus[0] ?? null,
+    };
   }
 
   const drift = pillars.attendance >= T.driftAttendance && (eodDip || behaviorDip);
   if (drift) {
     const parts = [eodDip ? 'EOD dropped' : null, behaviorDip ? behaviorText : null].filter(Boolean);
     const label = `Attendance ${pct(pillars.attendance)}%, but ${parts.join(' + ')}`;
-    return { score, tier: 'WATCHLIST', pillars, latestRating: latest, silentDrift: true, reasons: [label, ...weak] };
+    return {
+      score,
+      tier: 'WATCHLIST',
+      pillars,
+      latestRating: latest,
+      silentDrift: true,
+      reasons: [label, ...weak],
+      focus: eodDip ? 'EOD' : 'BEHAVIOR',
+    };
   }
 
   const watch: string[] = [];
@@ -173,10 +220,11 @@ export function assessHealth(input: HealthInput): HealthAssessment {
   if (behaviorDip) watch.push(capitalize(behaviorText));
   if (score < T.watchScore && watch.length === 0) watch.push(weak.length ? weak.shift()! : `Composite score ${score}`);
   if (watch.length) {
-    return { score, tier: 'WATCHLIST', pillars, latestRating: latest, silentDrift: false, reasons: [...watch, ...weak] };
+    const focus: HealthFocus = eodDip ? 'EOD' : behaviorDip ? 'BEHAVIOR' : scoreFocus;
+    return { score, tier: 'WATCHLIST', pillars, latestRating: latest, silentDrift: false, reasons: [...watch, ...weak], focus };
   }
 
-  return { score, tier: 'THRIVING', pillars, latestRating: latest, silentDrift: false, reasons: [] };
+  return { score, tier: 'THRIVING', pillars, latestRating: latest, silentDrift: false, reasons: [], focus: null };
 }
 
 function capitalize(text: string): string {
