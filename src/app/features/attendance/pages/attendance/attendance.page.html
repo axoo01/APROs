@@ -34,6 +34,8 @@
       [search]="f.searchText()"
       [(spec)]="f.specFilter"
       [(coach)]="f.coachFilter"
+      [progress]="f.total() ? f.progress() : null"
+      progressLabel="Sweep progress"
       (searchChange)="f.setSearch($event)"
     >
       <ap-bucket-tabs toolbarStart [counts]="f.counts()" [panelId]="panelId" [(active)]="f.activeBucket" />

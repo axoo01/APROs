@@ -1,6 +1,19 @@
 <div class="toolbar">
   <div class="toolbar-start">
     <ng-content select="[toolbarStart]" />
+    @if (progress() !== null) {
+      <!-- Progress edge: on the pinned switch (phones) / the whole bar (desktop, where this island is static). -->
+      <span
+        class="progress-edge"
+        role="progressbar"
+        [attr.aria-label]="progressLabel()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="progressPct()"
+      >
+        <span class="progress-fill" [style.width.%]="progressPct()"></span>
+      </span>
+    }
   </div>
 
   <div class="toolbar-filters">

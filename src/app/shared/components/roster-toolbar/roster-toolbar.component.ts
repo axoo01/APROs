@@ -52,6 +52,11 @@ export class RosterToolbarComponent {
   readonly spec = model<SpecFilter>('ALL');
   readonly coach = model<CoachFilter>('ALL');
   readonly searchChange = output<string>();
+  /** 0–1 → a hairline along the bar's bottom edge (e.g. share swept); null hides it. */
+  readonly progress = input<number | null>(null);
+  readonly progressLabel = input('Progress');
+
+  protected readonly progressPct = computed(() => Math.round(Math.min(1, Math.max(0, this.progress() ?? 0)) * 100));
 
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 

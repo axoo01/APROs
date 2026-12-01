@@ -44,6 +44,8 @@
   [search]="f.searchText()"
   [(spec)]="f.specFilter"
   [(coach)]="f.coachFilter"
+  [progress]="f.total() ? f.progress() : null"
+  progressLabel="EOD progress"
   (searchChange)="f.setSearch($event)"
 >
   @if (f.total() > 0) {

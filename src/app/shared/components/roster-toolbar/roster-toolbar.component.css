@@ -139,3 +139,28 @@
     flex-basis: 18rem;
   }
 }
+
+/*
+ * Progress edge: a 2px glass hairline inside the bottom edge, filling left → right in a soft glossy green.
+ * Absolute to the pinned island on phones; from lg the island is static, so it anchors to the sticky toolbar.
+ */
+.progress-edge {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 2px;
+  left: 1.5rem;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--ap-fg) 7%, transparent);
+  pointer-events: none;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: color-mix(in oklab, var(--ap-success) 55%, transparent);
+  box-shadow: 0 0 6px color-mix(in oklab, var(--ap-success) 45%, transparent);
+  transition: width 500ms var(--ease-out-quart);
+}
