@@ -532,6 +532,28 @@
 ::view-transition-new(page) {
   animation: page-in 160ms var(--ease-out-quart) both;
 }
+/*
+ * The floating shell (top bar, phone dock) gets its own snapshot layer so the incoming page — painted in the
+ * transition overlay — never covers it mid-transition. It doesn't animate: show only the new state.
+ * Named only while a transition runs (`.vt-shell`, set in app.config): a view-transition-name makes an element a
+ * backdrop root, which would otherwise stop the bars' glass from blurring the page behind them.
+ */
+:root.vt-shell ap-top-bar {
+  view-transition-name: top-bar;
+}
+:root.vt-shell ap-bottom-nav {
+  view-transition-name: dock;
+}
+::view-transition-old(top-bar),
+::view-transition-old(dock) {
+  display: none;
+}
+::view-transition-group(top-bar),
+::view-transition-group(dock),
+::view-transition-new(top-bar),
+::view-transition-new(dock) {
+  animation: none;
+}
 /* The active nav pill glides to its new item. */
 ::view-transition-group(nav-pill),
 ::view-transition-group(dock-pill) {

@@ -1,4 +1,5 @@
-import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { type ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   PreloadAllModules,
   provideRouter,
@@ -20,7 +21,15 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
-      withViewTransitions({ skipInitialTransition: true }),
+      withViewTransitions({
+        skipInitialTransition: true,
+        // Lift the shell into its own transition layers for the duration only (see styles.css, `.vt-shell`).
+        onViewTransitionCreated: ({ transition }) => {
+          const root = inject(DOCUMENT).documentElement;
+          root.classList.add('vt-shell');
+          void transition.finished.finally(() => root.classList.remove('vt-shell'));
+        },
+      }),
       // Lazy feature chunks download in the background after boot, so the first click on any section is instant.
       withPreloading(PreloadAllModules),
     ),
