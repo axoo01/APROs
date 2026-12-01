@@ -88,7 +88,7 @@ styles/tokens.css  Brand ramps + semantic roles (light/dark/.theme-dark)
   **At Risk**: absence streak ≥ 2, latest `-L`, behind streak ≥ 3 or ≥ 2 Blocked in the last 5 working days, or score < 60.
   **Watchlist**: **Silent Drift** (attendance ≥ 90% but EOD dipped — behind streak ≥ 2 or recent on-pace ≥ 20 pts below overall and < 60% —
   or behavior flagged / slid ≥ 2 tiers), a flagged rating, or score < 75. Weak pillars are reasons only, never a trigger.
-  **Phase 2 ready** = score ≥ 70 and not At Risk. **Systemic blocker** = same EOD tag (not `OTHER`) on NS/BL days for ≥ 2 apprentices this week.
+  **Phase 2 ready** = score ≥ 70 and not At Risk. **Close to ready** = 65–69 and not At Risk. **Ready to watch** = ready but on the Watchlist or with a weak pillar (`readyWatchNote`). Each assessment carries a `focus` (Attendance · EOD pace · Behavior) behind its first reason. **Systemic blocker** = same EOD tag (not `OTHER`) on NS/BL days for ≥ 2 apprentices this week.
 - **Sprints** (`sprint.rules`): Phase 2, Sprint 1–4, one mark per apprentice per sprint (`id = apprenticeId:S{n}`, upsert), whole score
   0–100, required project + summary. `ADMIN` only (`sprint.record`). Dashboard adds sprint delivery for PHASE_2/COMPLETED cohorts; the Phase 2 readiness
   forecast/report (+ CSV) lives on Apprentices for earlier phases.

@@ -263,3 +263,26 @@ export function systemicBlockers(
     .map(([tag, ids]) => ({ tag, apprenticeIds: [...ids] }))
     .sort((a, b) => b.apprenticeIds.length - a.apprenticeIds.length || EOD_TAGS.indexOf(a.tag) - EOD_TAGS.indexOf(b.tag));
 }
+
+/** "Close to ready": needs pairing only on points (not At Risk) and within this many points of the cut-off. */
+export const CLOSE_TO_READY_POINTS = 5;
+
+export function isCloseToReady(a: Pick<HealthAssessment, 'score' | 'tier'>): boolean {
+  const cut = HEALTH_THRESHOLDS.readyScore;
+  return a.tier !== 'AT_RISK' && a.score < cut && a.score >= cut - CLOSE_TO_READY_POINTS;
+}
+
+/**
+ * Why a Phase 2–ready apprentice is still worth watching: their Watchlist reason, else their first weak pillar
+ * (attendance / punctuality / on pace below the weak-pillar floor). `null` = nothing to watch (or not ready).
+ */
+export function readyWatchNote(a: Pick<HealthAssessment, 'score' | 'tier' | 'reasons' | 'pillars'>): string | null {
+  if (phaseTwoReadiness(a) !== 'READY') return null;
+  if (a.tier === 'WATCHLIST') return a.reasons[0] ?? 'On the watchlist';
+  const T = HEALTH_THRESHOLDS;
+  const p = a.pillars;
+  if (p.attendance < T.weakAttendance) return `Attendance ${pct(p.attendance)}%`;
+  if (p.punctuality < T.weakPunctuality) return `Punctuality ${pct(p.punctuality)}%`;
+  if (p.eod !== null && p.eod < T.weakOnPace) return `On pace ${pct(p.eod)}%`;
+  return null;
+}

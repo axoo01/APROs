@@ -1,7 +1,15 @@
 import type { BehaviorRating } from '../models';
 import type { AttendanceTally } from './attendance-metrics.rules';
 import type { EodTally } from './eod.rules';
-import { assessHealth, compositeScore, phaseTwoReadiness, systemicBlockers, type HealthInput } from './health-score.rules';
+import {
+  assessHealth,
+  compositeScore,
+  isCloseToReady,
+  phaseTwoReadiness,
+  readyWatchNote,
+  systemicBlockers,
+  type HealthInput,
+} from './health-score.rules';
 
 const att = (P: number, L = 0, A = 0, E = 0): AttendanceTally => ({ P, L, A, E, total: P + L + A + E });
 const eod = (ON_PACE: number, NEEDS_SUPPORT = 0, BLOCKED = 0): EodTally => ({
@@ -74,6 +82,17 @@ describe('health score rules', () => {
     expect(phaseTwoReadiness({ score: 82, tier: 'WATCHLIST' })).toBe('READY');
     expect(phaseTwoReadiness({ score: 69, tier: 'THRIVING' })).toBe('NEEDS_PAIRING');
     expect(phaseTwoReadiness({ score: 90, tier: 'AT_RISK' })).toBe('NEEDS_PAIRING');
+  });
+
+  it('spots apprentices close to ready and ready ones worth watching', () => {
+    expect([66, 65, 64, 70].map((score) => isCloseToReady({ score, tier: 'WATCHLIST' }))).toEqual([true, true, false, false]);
+    expect(isCloseToReady({ score: 68, tier: 'AT_RISK' })).toBe(false);
+
+    const pillars = { attendance: 1, punctuality: 1, eod: 0.9, behavior: 1 };
+    expect(readyWatchNote({ score: 90, tier: 'THRIVING', reasons: [], pillars })).toBeNull();
+    expect(readyWatchNote({ score: 80, tier: 'WATCHLIST', reasons: ['-M behavior'], pillars })).toBe('-M behavior');
+    expect(readyWatchNote({ score: 85, tier: 'THRIVING', reasons: [], pillars: { ...pillars, eod: 0.48 } })).toBe('On pace 48%');
+    expect(readyWatchNote({ score: 60, tier: 'WATCHLIST', reasons: ['x'], pillars })).toBeNull();
   });
 
   it('finds blocker tags shared by 2+ apprentices on behind days', () => {
