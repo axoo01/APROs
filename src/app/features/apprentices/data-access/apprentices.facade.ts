@@ -17,6 +17,8 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 import { toCsv } from '../../../shared/utils/csv.util';
 import { downloadFile } from '../../../shared/utils/download.util';
 
+const DEFAULT_SORT: ApprenticeSort = { key: 'NAME', dir: 'asc' };
+
 const SEARCH_DEBOUNCE_MS = 150;
 
 /** Sortable directory columns (Track isn't sortable: the chips already filter by it). */
@@ -139,7 +141,7 @@ export class ApprenticesFacade {
   );
 
   /** Click a header: same column flips asc ↔ desc, a new column starts ascending. */
-  readonly sort = signal<ApprenticeSort>({ key: 'NAME', dir: 'asc' });
+  readonly sort = signal<ApprenticeSort>(DEFAULT_SORT);
   /** Set from the URL by the page; narrows the directory to one health group. */
   readonly healthView = signal<HealthView | null>(null);
   readonly healthViewLabel = computed(() => {
@@ -147,8 +149,11 @@ export class ApprenticesFacade {
     return v ? HEALTH_VIEW_LABELS[v] : null;
   });
 
+  /** Header click cycles ascending → descending → back to the default order (name A→Z). */
   sortBy(key: ApprenticeSortKey): void {
-    this.sort.update((cur) => ({ key, dir: cur.key === key && cur.dir === 'asc' ? 'desc' : 'asc' }));
+    this.sort.update((cur) =>
+      cur.key !== key ? { key, dir: 'asc' } : cur.dir === 'asc' ? { key, dir: 'desc' } : DEFAULT_SORT,
+    );
   }
 
   toggleSpec(id: Id): void {

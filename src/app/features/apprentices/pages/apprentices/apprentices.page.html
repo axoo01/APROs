@@ -19,28 +19,29 @@
   </div>
 }
 
-<ap-roster-toolbar
-  [chips]="trackChips()"
-  [search]="f.query()"
-  searchPlaceholder="Search name, email or coach"
-  [showSearch]="!reportOpen()"
-  [spec]="f.specFilter() ?? 'ALL'"
-  (specChange)="f.specFilter.set($event === 'ALL' ? null : $event)"
-  (searchChange)="f.query.set($event)"
->
-  @if (!reportOpen()) {
-    <ap-glass-select
-      toolbarEnd
-      class="max-w-[9.5rem] md:hidden"
-      label="Sort"
-      align="end"
-      [options]="sortSelectOptions()"
-      [value]="f.sort().key + ':' + f.sort().dir"
-      (valueChange)="pickSort($event)"
-    />
-  }
-</ap-roster-toolbar>
-<div class="h-4" aria-hidden="true"></div>
+<!-- The report replaces the directory, so its filters hide with it. -->
+@if (!reportOpen()) {
+  <ap-roster-toolbar
+    [chips]="trackChips()"
+    [search]="f.query()"
+    searchPlaceholder="Name, email or coach"
+    [spec]="f.specFilter() ?? 'ALL'"
+    (specChange)="f.specFilter.set($event === 'ALL' ? null : $event)"
+    (searchChange)="f.query.set($event)"
+  >
+    <!-- Phones only: the table headers sort on desktop. Wrapped so md:hidden isn't fought by the host's display. -->
+    <div toolbarEnd class="max-w-[9.5rem] md:hidden">
+      <ap-glass-select
+        label="Sort"
+        align="end"
+        [options]="sortSelectOptions()"
+        [value]="f.sort().key + ':' + f.sort().dir"
+        (valueChange)="pickSort($event)"
+      />
+    </div>
+  </ap-roster-toolbar>
+  <div class="h-4" aria-hidden="true"></div>
+}
 
 @if (f.healthViewLabel(); as label) {
   <div class="mb-3 flex flex-wrap items-center gap-2 text-sm" aria-live="polite">

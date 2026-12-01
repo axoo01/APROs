@@ -129,7 +129,13 @@
   }
 }
 
-/* No segmented control: filters start on the left. */
+/* No segmented control: filters start on the left, and search gets the room the segment would take. */
 .toolbar:not(:has(.toolbar-start *)) .toolbar-filters {
   justify-content: flex-start;
+}
+@media (min-width: 40rem) {
+  .toolbar:not(:has(.toolbar-start *)) .search,
+  .toolbar:not(:has(.toolbar-start *)) .search:focus-within {
+    flex-basis: 18rem;
+  }
 }
