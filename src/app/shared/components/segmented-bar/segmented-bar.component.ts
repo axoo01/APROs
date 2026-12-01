@@ -4,11 +4,11 @@ export interface BarSegment {
   readonly key: string;
   readonly label: string;
   readonly value: number;
-  /** Background utility class, e.g. `bg-success`. */
+  /** Background utility class, e.g. `bg-success`; empty = unfilled track. */
   readonly tone: string;
 }
 
-/** Horizontal proportion bar (e.g. On Pace / Needs Support / Blocked / unlogged). Accessible as one labelled image. */
+/** Glass horizontal proportion bar (e.g. On Pace / Needs Support / Blocked / unlogged). Accessible as one labelled image. */
 @Component({
   selector: 'ap-segmented-bar',
   templateUrl: './segmented-bar.component.html',
