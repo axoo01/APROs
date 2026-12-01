@@ -46,6 +46,7 @@
   [(coach)]="f.coachFilter"
   [progress]="f.total() ? f.progress() : null"
   progressLabel="EOD progress"
+  [tabs]="4"
   (searchChange)="f.setSearch($event)"
 >
   @if (f.total() > 0) {

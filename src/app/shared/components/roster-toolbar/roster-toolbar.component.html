@@ -1,4 +1,5 @@
 <div class="toolbar">
+  <div class="toolbar-row" [class.toolbar-wrap-3]="tabs() !== 4" [class.toolbar-wrap-4]="tabs() === 4">
   <div class="toolbar-start">
     <ng-content select="[toolbarStart]" />
     @if (progress() !== null) {
@@ -93,5 +94,6 @@
       />
     }
     <ng-content select="[toolbarEnd]" />
+  </div>
   </div>
 </div>

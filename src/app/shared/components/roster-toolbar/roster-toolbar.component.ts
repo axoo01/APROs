@@ -48,7 +48,9 @@ export class RosterToolbarComponent {
   /** Signed-in coach → "Mine (First name)" option; null hides it. */
   readonly me = input<CoachOption | null>(null);
   readonly search = input('');
-  readonly searchPlaceholder = input('Search');
+  readonly searchPlaceholder = input('Name or email');
+  /** Tabs in the projected segmented control: decides when the desktop bar needs a second row. */
+  readonly tabs = input<3 | 4>(3);
   readonly showSearch = input(true);
   readonly spec = model<SpecFilter>('ALL');
   readonly coach = model<CoachFilter>('ALL');
