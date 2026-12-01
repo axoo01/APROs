@@ -1,6 +1,6 @@
 import { REASON_LABELS, STATUS_LABELS, type AttendanceRecord } from '../../domain';
 
-/** Log cell colours: A is solid so absences pop when scanning a matrix; others stay soft. */
+/** Log cell colours: A uses the glass alert tint so absences pop when scanning a matrix; others stay soft. */
 export function cellTone(record: AttendanceRecord | null): string {
   switch (record?.status) {
     case 'P':
@@ -8,7 +8,7 @@ export function cellTone(record: AttendanceRecord | null): string {
     case 'L':
       return 'bg-status-l-soft text-warning';
     case 'A':
-      return 'bg-status-a text-on-status-a';
+      return 'tint-alert [--tint:var(--ap-status-a)]';
     case 'E':
       return 'bg-status-e-soft text-status-e';
     default:

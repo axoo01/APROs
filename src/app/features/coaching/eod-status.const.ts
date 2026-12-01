@@ -15,10 +15,10 @@ export const EOD_TONE: Readonly<Record<EodStatus, { solid: string; soft: string;
 /** Two-letter code for compact cells and badges. */
 export const EOD_SHORT: Readonly<Record<EodStatus, string>> = { ON_PACE: 'OP', NEEDS_SUPPORT: 'NS', BLOCKED: 'BL' };
 
-/** Matrix cell tone: Blocked solid, others soft; no record = dashed. */
+/** Matrix cell tone: Blocked = glass alert tint, others soft; no record = dashed. */
 export function eodCellTone(status: EodStatus | null | undefined): string {
   if (!status) return 'border border-dashed border-line text-fg-subtle';
-  return status === 'BLOCKED' ? EOD_TONE.BLOCKED.solid : EOD_TONE[status].soft;
+  return status === 'BLOCKED' ? 'tint-alert' : EOD_TONE[status].soft;
 }
 
 /** "Needs Support · Git / PR — note" or "Not logged". */
