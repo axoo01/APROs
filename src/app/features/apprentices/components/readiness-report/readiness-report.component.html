@@ -37,7 +37,7 @@
     </ul>
   }
 
-  <div class="grid gap-6 lg:grid-cols-2 lg:gap-8" [class.mt-6]="insights().length">
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8" [class.mt-6]="insights().length">
     <!-- Needs pairing, grouped by the area to support. -->
     <div class="min-w-0">
       <h3 class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-warning">
@@ -117,7 +117,7 @@
               <ap-icon name="chevron-down" [size]="15" class="shrink-0 text-fg-subtle transition-transform" [class.rotate-180]="open" />
             </button>
             @if (open) {
-              <ul class="grid gap-1 px-2 pb-2 sm:grid-cols-2 [animation:fade-up_180ms_var(--ease-out-quart)]">
+              <ul class="grid grid-cols-1 gap-1 px-2 pb-2 sm:grid-cols-2 [animation:fade-up_180ms_var(--ease-out-quart)]">
                 @for (p of t.people; track p.id) {
                   <li>
                     <button
