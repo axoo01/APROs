@@ -9,6 +9,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
 import { PageHeaderComponent } from '../../../../shared/components/page-header/page-header.component';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { errorMessage } from '../../../../shared/utils/error-message.util';
+import { APP_VERSION } from '../../../../core/config/app-version.const';
 
 @Component({
   selector: 'ap-settings-page',
@@ -25,6 +26,7 @@ export class SettingsPage {
 
   protected readonly confirm = signal(false);
   protected readonly today = inject(Clock).today;
+  protected readonly version = APP_VERSION;
   protected readonly themes: readonly { value: ThemePreference; label: string }[] = [
     { value: 'system', label: 'Auto' },
     { value: 'light', label: 'Light' },
