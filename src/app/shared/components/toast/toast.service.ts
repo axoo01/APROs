@@ -44,6 +44,10 @@ export class ToastService {
   readonly toasts = this._toasts.asReadonly();
 
   /** Extra bottom clearance (px) while a screen docks a bar above the bottom nav (e.g. attendance closeout). */
+  /**
+   * Px to lift toasts by (a page's docked closeout capsule), so they always sit above it. Set from JS, not CSS
+   * `:has()`, because Safari can skip re-evaluating `:has()` until the next scroll.
+   */
   readonly bottomInset = signal(0);
 
   show(opts: ToastOptions): number {
