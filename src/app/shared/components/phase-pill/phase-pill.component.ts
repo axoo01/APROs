@@ -21,6 +21,11 @@ const TONES: Record<CohortPhase['kind'], string> = {
 })
 export class PhasePillComponent {
   readonly phase = input.required<CohortPhase>();
-  protected readonly label = computed(() => describePhase(this.phase()));
+  /** Phones: just "Wk 5/13" (falls back to the phase name when there's no week). */
+  readonly compact = input(false);
+  protected readonly label = computed(() => {
+    const p = this.phase();
+    return this.compact() && p.week !== null && p.totalWeeks !== null ? `Wk ${p.week}/${p.totalWeeks}` : describePhase(p);
+  });
   protected readonly tone = computed(() => TONES[this.phase().kind]);
 }

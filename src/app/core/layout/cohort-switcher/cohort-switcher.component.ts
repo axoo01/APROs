@@ -5,6 +5,7 @@ import { ClickOutsideDirective } from '../../../shared/directives/click-outside.
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { PhasePillComponent } from '../../../shared/components/phase-pill/phase-pill.component';
 import { CohortContextStore } from '../../state/cohort-context.store';
+import { Clock } from '../../platform/clock.service';
 
 /** Listbox-pattern cohort picker: dropdown on desktop, bottom sheet on mobile. */
 @Component({
@@ -17,6 +18,8 @@ import { CohortContextStore } from '../../state/cohort-context.store';
 })
 export class CohortSwitcherComponent {
   protected readonly ctx = inject(CohortContextStore);
+  /** Phones show today's date here (the top bar has no room for it). */
+  protected readonly today = inject(Clock).today;
   protected readonly open = signal(false);
   protected readonly activeIndex = signal(0);
   protected readonly activeOptionId = computed(() => {

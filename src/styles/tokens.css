@@ -276,7 +276,7 @@
   --ap-action-hover: var(--color-orange-400);
   --ap-on-action: var(--color-primary-900);
   --ap-accent: var(--color-orange-400);
-  --ap-accent-fg: var(--color-orange-300);
+  --ap-accent-fg: var(--color-orange-400); /* same orange as the accent in dark */
   --ap-accent-soft: rgb(255 90 0 / 0.14);
   --ap-focus: var(--color-orange-400);
   --ap-brand-panel: var(--color-primary-800);

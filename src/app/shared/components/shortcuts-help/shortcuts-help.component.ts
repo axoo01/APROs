@@ -10,7 +10,7 @@ export interface Shortcut {
 let nextId = 0;
 
 /**
- * Quiet "Shortcuts [?]" row (rail footer) that reveals a page's keyboard shortcuts in a glass popover opening above it.
+ * Quiet "Shortcuts [?]" row (rail footer) that reveals a page's keyboard shortcuts in a glass popover below it.
  * Pages also open it with the `?` key via `toggle()`.
  */
 @Component({
@@ -38,7 +38,7 @@ export class ShortcutsHelpComponent {
   }
 
   protected onBeforeToggle(event: Event): void {
-    if ((event as ToggleEvent).newState === 'open') placePopover(this.trigger().nativeElement, this.panel().nativeElement, { side: 'above' });
+    if ((event as ToggleEvent).newState === 'open') placePopover(this.trigger().nativeElement, this.panel().nativeElement);
   }
 
   protected onToggle(event: Event): void {

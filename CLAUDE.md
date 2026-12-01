@@ -114,7 +114,10 @@ styles/tokens.css  Brand ramps + semantic roles (light/dark/.theme-dark)
   (projected segmented control + search + Coach (All · Mine (first name) · coaches) + Track `ap-glass-select` dropdowns;
   `glass-select`/`shortcuts-help` render in the top layer via `popover` + `glass-menu`). Sweep/EOD closeouts appear after the
   first mark and use `btn-liquid`; the toolbar and closeout use `--ap-glass-bar` (thicker frost). KPI cards show their
-  "tap to clear" hint only while active. Shortcuts live behind a "Shortcuts [?]" row (`?` key), never in permanent panels.
+  "tap to clear" hint only while active.
+  Buttons: `btn-liquid` = the page's main action (orange glass) · `btn-secondary` = other actions · `btn-link` = navigation
+  (arrows nudge on hover) · solid `btn-primary` only for the final confirm in a dialog/drawer and the login submit.
+  Phone top bar is one 52px row (compact `Wk n/N` pill, date in the cohort sheet). Shortcuts live behind a "Shortcuts [?]" row (`?` key), never in permanent panels.
 - Avatars are one monochrome frosted badge (`--ap-avatar-*` tokens) — never coloured, so they can't clash with status/rating/specialization colours.
 - `.theme-dark` forces dark tokens on a subtree (login brand scene) regardless of the user's theme.
 - Don't put display utilities on a component host that callers may need to hide — wrap instead.

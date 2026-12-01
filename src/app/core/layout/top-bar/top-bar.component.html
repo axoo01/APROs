@@ -1,8 +1,8 @@
 <div class="relative isolate mx-auto max-w-7xl">
 <!-- Frosted capsule is a sibling, not an ancestor, so menus/sheets can blur the page and use position:fixed. -->
 <div class="glass absolute inset-0 -z-10 rounded-2xl border" aria-hidden="true"></div>
-<div class="flex h-16 items-center gap-2 px-3 sm:px-4 lg:h-[4.5rem] lg:px-5">
-  <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-500 lg:hidden" aria-hidden="true">
+<div class="flex h-[3.25rem] items-center gap-2 px-2.5 sm:h-16 sm:px-4 lg:h-[4.5rem] lg:px-5">
+  <span class="grid size-8 shrink-0 place-items-center rounded-xl bg-primary-500 sm:size-9 lg:hidden" aria-hidden="true">
     <ap-logo variant="mark" [size]="16" />
   </span>
 
@@ -19,10 +19,4 @@
   </div>
 </div>
 
-@if (ctx.activePhase(); as phase) {
-  <div class="flex items-center gap-2 px-4 pb-2 sm:hidden">
-    <ap-phase-pill [phase]="phase" />
-    <span class="text-xs text-fg-subtle">{{ clock.today() | date: 'EEE, d MMM' }}</span>
-  </div>
-}
 </div>

@@ -2,7 +2,7 @@
   <button
     #trigger
     type="button"
-    class="flex min-h-11 max-w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-surface-2"
+    class="flex min-h-11 max-w-full items-center gap-2 rounded-xl px-2 py-1 sm:gap-3 sm:px-2.5 sm:py-1.5 text-left transition-colors hover:bg-surface-2"
     aria-haspopup="listbox"
     [attr.aria-expanded]="open()"
     aria-controls="cohort-listbox"
@@ -10,13 +10,14 @@
     (keydown)="onTriggerKey($event)"
   >
     <span class="min-w-0">
-      <span class="block text-[11px] font-medium uppercase tracking-wider text-fg-subtle">Cohort</span>
+      <span class="hidden text-[11px] font-medium uppercase tracking-wider text-fg-subtle sm:block">Cohort</span>
       <span class="block truncate font-display text-[15px] font-semibold leading-tight">
         {{ ctx.activeCohort()?.displayName ?? 'No cohort' }}
       </span>
     </span>
     @if (ctx.activePhase(); as phase) {
       <span class="hidden sm:inline-flex"><ap-phase-pill [phase]="phase" /></span>
+      <span class="inline-flex shrink-0 sm:hidden"><ap-phase-pill [phase]="phase" [compact]="true" /></span>
     }
     <ap-icon name="chevron-down" [size]="16" class="text-fg-subtle transition-transform" [class.rotate-180]="open()" />
   </button>
@@ -29,6 +30,7 @@
       <div class="mx-auto mb-2 mt-1 h-1 w-10 rounded-full bg-line sm:hidden" aria-hidden="true"></div>
       <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-fg-subtle" id="cohort-listbox-label">
         Switch cohort
+        <span class="ml-1 font-medium normal-case tracking-normal sm:hidden">· Today, {{ today() | date: 'EEE d MMM' }}</span>
       </p>
       <ul
         #listbox
