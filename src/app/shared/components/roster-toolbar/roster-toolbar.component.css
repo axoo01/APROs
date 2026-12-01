@@ -142,7 +142,7 @@
 
 /*
  * Progress edge: a 2px glass hairline inside the bottom edge, filling left → right in a soft glossy green.
- * Absolute to the pinned island on phones; from lg the island is static, so it anchors to the sticky toolbar.
+ * Absolute to the pinned island; phones/tablets only.
  */
 .progress-edge {
   position: absolute;
@@ -163,4 +163,11 @@
   background-color: color-mix(in oklab, var(--ap-success) 55%, transparent);
   box-shadow: 0 0 6px color-mix(in oklab, var(--ap-success) 45%, transparent);
   transition: width 500ms var(--ease-out-quart);
+}
+
+/* Desktop has Day Pulse (Sweep) and the counts; the edge is a phones/tablets aid only. */
+@media (min-width: 64rem) {
+  .progress-edge {
+    display: none;
+  }
 }

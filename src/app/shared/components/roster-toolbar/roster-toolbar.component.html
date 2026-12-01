@@ -2,7 +2,7 @@
   <div class="toolbar-start">
     <ng-content select="[toolbarStart]" />
     @if (progress() !== null) {
-      <!-- Progress edge: on the pinned switch (phones) / the whole bar (desktop, where this island is static). -->
+      <!-- Progress edge on the pinned switch: phones/tablets only (hidden from lg). -->
       <span
         class="progress-edge"
         role="progressbar"
