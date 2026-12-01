@@ -32,13 +32,6 @@
           <span class="font-display text-2xl font-semibold leading-none tabular-nums">
             {{ r.averageScore }}<span class="ml-1 text-xs font-normal text-fg-subtle">avg score</span>
           </span>
-          <span class="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-            <span
-              class="block h-full rounded-full transition-[width] duration-500"
-              [style.width.%]="r.averageScore"
-              [style.background-color]="tag(r.specialization.colorTag)"
-            ></span>
-          </span>
           <dl class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] tabular-nums">
             <dt class="text-fg-subtle">Att</dt>
             <dd class="text-right font-semibold">{{ r.attendance.attendanceRate | percent: '1.0-0' }}</dd>
