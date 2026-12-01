@@ -544,6 +544,15 @@
 :root.vt-shell ap-bottom-nav {
   view-transition-name: dock;
 }
+/*
+ * Snapshots can't carry a backdrop blur, so for those ~250ms the bars use the solid surface (glass without blur
+ * would look see-through). Dropping this when the transition ends restyles the glass layer, which also makes the
+ * browser repaint its blur right away instead of waiting for the next scroll.
+ */
+:root.vt-shell ap-top-bar .glass,
+:root.vt-shell ap-bottom-nav .glass {
+  background-color: var(--ap-surface-solid);
+}
 ::view-transition-old(top-bar),
 ::view-transition-old(dock) {
   display: none;

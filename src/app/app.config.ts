@@ -27,7 +27,16 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: ({ transition }) => {
           const root = inject(DOCUMENT).documentElement;
           root.classList.add('vt-shell');
-          void transition.finished.finally(() => root.classList.remove('vt-shell'));
+          void transition.finished.finally(() => {
+            root.classList.remove('vt-shell');
+            // Nudge the bars' backdrop blur to repaint now (some engines keep the stale, unblurred layer until a scroll).
+            requestAnimationFrame(() => {
+              for (const el of root.querySelectorAll<HTMLElement>('ap-top-bar .glass, ap-bottom-nav .glass')) {
+                el.style.transform = 'translateZ(0)';
+                requestAnimationFrame(() => el.style.removeProperty('transform'));
+              }
+            });
+          });
         },
       }),
       // Lazy feature chunks download in the background after boot, so the first click on any section is instant.
