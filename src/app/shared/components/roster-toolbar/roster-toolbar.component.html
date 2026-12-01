@@ -16,9 +16,19 @@
     }
   </div>
 
-  <div class="toolbar-filters">
+  <div class="toolbar-filters" [class.is-searching]="showSearch() && !searchCollapsed()">
     @if (showSearch()) {
-      <label class="search">
+      <button
+        type="button"
+        class="search-toggle"
+        [class.is-collapsed]="searchCollapsed()"
+        aria-label="Search apprentices"
+        aria-keyshortcuts="/"
+        (click)="focusSearch()"
+      >
+        <ap-icon name="search" [size]="18" />
+      </button>
+      <label class="search" [class.is-collapsed]="searchCollapsed()">
         <span class="sr-only">Search apprentices</span>
         <ap-icon
           name="search"
@@ -36,6 +46,7 @@
           [value]="search()"
           (input)="onSearch($event)"
           (keydown.escape)="clearSearch()"
+          (blur)="onSearchBlur($event)"
         />
         @if (search()) {
           <button
@@ -43,6 +54,15 @@
             class="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
             aria-label="Clear search"
             (click)="clearSearch()"
+          >
+            <ap-icon name="x" [size]="15" />
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="search-close absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-fg-subtle hover:bg-surface-2 hover:text-fg"
+            aria-label="Close search"
+            (click)="closeSearch()"
           >
             <ap-icon name="x" [size]="15" />
           </button>

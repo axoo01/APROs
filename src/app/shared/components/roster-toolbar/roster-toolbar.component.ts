@@ -6,6 +6,7 @@ import {
   input,
   model,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
@@ -60,6 +61,10 @@ export class RosterToolbarComponent {
 
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
+  /** Phones/tablets: search is a 🔍 button until opened (or while it holds a term), to leave room for the filters. */
+  protected readonly searchOpen = signal(false);
+  protected readonly searchCollapsed = computed(() => !this.searchOpen() && !this.search());
+
   protected readonly coachOptions = computed<readonly GlassSelectOption[]>(() => {
     const me = this.me();
     const others = this.coaches().filter((c) => c.id !== me?.id);
@@ -89,9 +94,24 @@ export class RosterToolbarComponent {
   ]);
 
   focusSearch(): void {
-    const el = this.searchInput()?.nativeElement;
-    el?.focus();
-    el?.select();
+    this.searchOpen.set(true);
+    // Wait a frame so the (previously collapsed) field is displayed before focusing it.
+    requestAnimationFrame(() => {
+      const el = this.searchInput()?.nativeElement;
+      el?.focus();
+      el?.select();
+    });
+  }
+
+  protected closeSearch(): void {
+    this.searchChange.emit('');
+    this.searchOpen.set(false);
+  }
+
+  /** Leaving an empty field folds it back into the icon. */
+  protected onSearchBlur(event: FocusEvent): void {
+    const next = event.relatedTarget as HTMLElement | null;
+    if (!(event.target as HTMLInputElement).value && !next?.closest('.search')) this.searchOpen.set(false);
   }
 
   protected onSearch(event: Event): void {
@@ -99,6 +119,10 @@ export class RosterToolbarComponent {
   }
 
   protected clearSearch(): void {
+    if (!this.search()) {
+      this.searchOpen.set(false);
+      return;
+    }
     this.searchChange.emit('');
     this.searchInput()?.nativeElement.focus();
   }
