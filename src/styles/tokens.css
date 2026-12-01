@@ -204,7 +204,7 @@
   --ap-action-hover: var(--color-primary-400);
   --ap-on-action: var(--color-white);
   --ap-accent: var(--color-orange-500);
-  --ap-accent-fg: var(--color-orange-700); /* accent as text on glass: AA on light surfaces */
+  --ap-accent-fg: var(--color-orange-500); /* accent as text (links, segment counts, liquid buttons): brand orange */
   --ap-accent-soft: var(--color-orange-50);
   --ap-focus: var(--color-orange-500);
   --ap-brand-panel: var(--color-primary-500);
